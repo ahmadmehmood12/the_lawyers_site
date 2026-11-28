@@ -3,7 +3,7 @@ name: CI/CD
 # Pull requests only run the checks. Actions → CI/CD → "Run workflow" redeploys main without a new commit.
 # How it works and what it never touches (database, .env, storage, scrapers): docs/Deployment/CI-CD-Contabo.md (local docs)
 on:
-  push: { branches: [main] }
+  push: { branches: [main] } 
   pull_request: {}
   workflow_dispatch: {}
 
