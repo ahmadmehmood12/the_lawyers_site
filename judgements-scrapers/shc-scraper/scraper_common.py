@@ -46,13 +46,30 @@ MAX_PDF_PAGES = 80
 MAX_CITED = 150
 # Seconds between imports, to stay under the site's rate limit (600 a minute).
 IMPORT_DELAY = float(os.getenv("IMPORT_DELAY", "0.15"))
+# Court answers that mean "this server is refused" (IP / country / bot block, overload), not "this PDF is bad".
+BLOCKED_STATUSES = frozenset({401, 403, 407, 429, 451, 500, 502, 503, 504})
+# This many refused downloads in a row stop the run instead of trying thousands more.
+MAX_BLOCKED_IN_A_ROW = 5
+# Characters the site's URL validation (Laravel `url`) refuses; courts use some in file names, e.g. "...[UrduVersion].pdf".
+_URL_ESCAPES = {" ": "%20", "[": "%5B", "]": "%5D", "{": "%7B", "}": "%7D", "|": "%7C", "^": "%5E", "`": "%60", '"': "%22", "<": "%3C", ">": "%3E", "\\": "%5C"}
+
+
+def safe_url(url: str) -> str:
+    """Percent-encode what the site would reject; the court serves the same file either way. Idempotent."""
+    url = re.sub(r"%(?![0-9A-Fa-f]{2})", "%25", url.strip())
+
+    return "".join(_URL_ESCAPES.get(ch, ch) for ch in url)
+
+
+class CourtBlocked(RuntimeError):
+    """The court site keeps refusing this server's downloads."""
 
 
 @dataclass(frozen=True)
 class Settings:
     import_url: str
     import_token: str
-    timeout: float
+    timeout: tuple[float, float]  # (connect, read) for requests: a blocked court fails in seconds, a slow PDF still gets time
     max_retries: int
     delay: float
     user_agent: str
@@ -62,7 +79,7 @@ class Settings:
         return cls(
             import_url=os.getenv("JUDGMENTS_IMPORT_URL", "").strip(),
             import_token=os.getenv("JUDGMENTS_IMPORT_TOKEN", "").strip(),
-            timeout=float(os.getenv("REQUEST_TIMEOUT", str(default_timeout))),
+            timeout=(min(float(os.getenv("CONNECT_TIMEOUT", "20")), read := float(os.getenv("REQUEST_TIMEOUT", str(default_timeout)))), read),
             max_retries=max(1, int(os.getenv("MAX_RETRIES", "3"))),
             delay=max(0.0, float(os.getenv("REQUEST_DELAY", "1.0"))),
             user_agent=os.getenv("USER_AGENT", default_user_agent).strip(),
@@ -93,6 +110,10 @@ class JudgmentRecord:
     is_reported: bool = True
     cited_citations: tuple[str, ...] = ()
     summary: dict | None = None
+
+    def __post_init__(self) -> None:
+        if self.pdf_path:
+            object.__setattr__(self, "pdf_path", safe_url(self.pdf_path))
 
     def as_payload(self) -> dict[str, object]:
         payload = asdict(self)
@@ -376,6 +397,7 @@ class Pipeline:
         self.pdf_url = re.sub(r"/import/?$", "/pdf", settings.import_url) if settings.import_url else ""
         self.text_results: dict[str, text_indexer.TextResult] = {}
         self.pdf_bytes: dict[str, bytes] = {}  # transient: the downloaded file awaiting upload
+        self.blocked_in_a_row = 0
 
     def pending(self, records: list[JudgmentRecord], resend: bool = False) -> list[JudgmentRecord]:
         """Judgments the site does not have yet, oldest decision first (today's go in last)."""
@@ -408,8 +430,16 @@ class Pipeline:
                 text = read_pdf_text(content)
             except Exception as exc:  # noqa: BLE001 - one unreadable PDF must not stop the run
                 logger.warning("Could not read PDF %s: %s", record.pdf_path, exc)
-                if not content and (wants_index or wants_store):
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                if status in BLOCKED_STATUSES or isinstance(exc, (requests.ConnectionError, requests.Timeout)):
+                    # The court refused this server, not this file: retry it next run, and stop if it keeps happening.
+                    self.blocked_in_a_row += 1
+                    if self.blocked_in_a_row >= MAX_BLOCKED_IN_A_ROW:
+                        raise CourtBlocked(f"HTTP {status}" if status else type(exc).__name__) from exc
+                elif not content and (wants_index or wants_store):
                     self.state.mark_unreadable(record.pdf_path)
+            else:
+                self.blocked_in_a_row = 0
             if cached is None and text:
                 cached = {"cited": extract_citations(text)}
                 self.citations.data[record.pdf_path] = cached
@@ -694,7 +724,21 @@ class Pipeline:
 
         return 0
 
-    def run(self, found: list[JudgmentRecord], *, groups: dict[str, int], dry_run: bool, limit: int | None, resend: bool, output: Path | None, index_only: bool = False, reindex_scanned: bool = False) -> int:
+    def run(self, found: list[JudgmentRecord], **options) -> int:
+        """Run the import; stop cleanly (state saved) if the court keeps refusing PDF downloads."""
+        try:
+            return self._run(found, **options)
+        except CourtBlocked as exc:
+            self.save_caches()
+            logger.error(
+                "Stopped: the court site refused %d PDF downloads in a row (%s). It is blocking this server, usually its IP or "
+                "country (court sites often refuse foreign / data-centre IPs). Nothing was marked unreadable. Run from a "
+                "Pakistani connection, or set HTTPS_PROXY in this .env to a Pakistani proxy, then run again.",
+                MAX_BLOCKED_IN_A_ROW, exc,
+            )
+            return 1
+
+    def _run(self, found: list[JudgmentRecord], *, groups: dict[str, int], dry_run: bool, limit: int | None, resend: bool, output: Path | None, index_only: bool = False, reindex_scanned: bool = False) -> int:
         """Counts, new judgments only, oldest first, enrich, then dry run report or import."""
         if reindex_scanned:
             if not text_indexer.ocr_available():
