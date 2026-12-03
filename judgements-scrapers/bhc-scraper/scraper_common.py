@@ -1,4 +1,4 @@
-"""Shared pipeline for the judgment scrapers (identical copy in lhc-, phc- and sc-scraper).
+"""Shared pipeline for the judgment scrapers (identical copy in every judgements-scrapers/<court>-scraper).
 
 Each scraper collects JudgmentRecords from its court's website; this module then:
   1. keeps only judgments not yet sent to the site (storage/state.json, see import_state.py),
@@ -6,7 +6,10 @@ Each scraper collects JudgmentRecords from its court's website; this module then
   3. reads each PDF once in memory for the case law it cites (cached) and, when an
      ANTHROPIC_API_KEY is set, writes an AI summary (judgment_summary.py, cached),
   4. in a dry run prints the full counts and what would be imported, saving every field to JSON;
-     otherwise POSTs each judgment to the Laravel /api/judgments/import endpoint.
+     otherwise POSTs each judgment to the Laravel /api/judgments/import endpoint, uploads the PDF
+     file (/pdf) and its page text + keywords (/text),
+  5. backfills: asks the site which of this court's judgments still lack the PDF link, the stored
+     file or the text (/incomplete) and fills them in, so every run repairs earlier gaps.
 """
 
 from __future__ import annotations
@@ -25,7 +28,7 @@ from dataclasses import asdict, dataclass, replace
 from datetime import date
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from typing import Iterator
+from typing import Callable, Iterator
 
 import requests
 from pypdf import PdfReader
@@ -276,6 +279,11 @@ def _key(value: str) -> str:
     return re.sub(r"[\s.]+", "", value).lower()
 
 
+def _identity(case_number: str | None, title: str | None) -> tuple[str, str]:
+    """Court-independent identity of a judgment, as the site's ReportedJudgment::normalizeKey() builds it."""
+    return re.sub(r"[^a-z0-9]+", "", (case_number or "").lower()), re.sub(r"[^a-z0-9]+", "", (title or "").lower())
+
+
 def extract_citations(text: str) -> list[str]:
     """Every distinct law report citation in ``text``, in order of appearance."""
     text = clean_text(text)
@@ -350,8 +358,10 @@ class JsonCache:
 class Pipeline:
     """Shared steps after a scraper has collected its records."""
 
-    def __init__(self, settings: Settings, storage: Path, *, read_pdfs: bool = True, summaries: bool = True, index_text: bool = False, store_pdf: bool = False) -> None:
+    def __init__(self, settings: Settings, storage: Path, *, read_pdfs: bool = True, summaries: bool = True, index_text: bool = False, store_pdf: bool = False, refine: Callable[[JudgmentRecord, str], JudgmentRecord] | None = None) -> None:
         self.settings = settings
+        # Optional court-specific fix-up from the PDF text (e.g. FCC: party names from the first page).
+        self.refine = refine
         self.storage = storage
         self.read_pdfs = read_pdfs
         self.session = build_session(settings, accept="application/pdf,*/*;q=0.8")
@@ -398,6 +408,8 @@ class Pipeline:
                 text = read_pdf_text(content)
             except Exception as exc:  # noqa: BLE001 - one unreadable PDF must not stop the run
                 logger.warning("Could not read PDF %s: %s", record.pdf_path, exc)
+                if not content and (wants_index or wants_store):
+                    self.state.mark_unreadable(record.pdf_path)
             if cached is None and text:
                 cached = {"cited": extract_citations(text)}
                 self.citations.data[record.pdf_path] = cached
@@ -425,7 +437,9 @@ class Pipeline:
         # Courts that list no decision date (or a wrong one) print it in the judgment: "Date of Decision: …".
         decided = record.decision_date or decision_date_from_text(text[:20000])
 
-        return replace(record, cited_citations=tuple(unique[:MAX_CITED]), summary=summary, decision_date=decided)
+        enriched = replace(record, cited_citations=tuple(unique[:MAX_CITED]), summary=summary, decision_date=decided)
+
+        return self.refine(enriched, text) if self.refine and text else enriched
 
     def save_caches(self) -> None:
         self.citations.save()
@@ -441,6 +455,9 @@ class Pipeline:
             self.state.mark_indexed(record.pdf_path)
         elif result is not None:
             self.state.needs_ocr.discard(record.pdf_path)
+        if result is not None and not result.pages:
+            # No readable text at all (empty or broken PDF): try again in a week, not on every run.
+            self.state.mark_unreadable(record.pdf_path)
         if result is None or not result.pages or not self.text_url:
             return
 
@@ -462,6 +479,7 @@ class Pipeline:
 
         if response.status_code == 200:
             self.state.mark_indexed(record.pdf_path)
+            self.state.clear_unreadable(record.pdf_path)
             body = response.json() if response.headers.get("content-type", "").startswith("application/json") else {}
             logger.info("    Indexed text: %s pages, %s keywords%s.", body.get("pages", "?"), body.get("keywords", "?"), " (OCR)" if result.ocr_used else (" (scanned — waiting for OCR)" if result.status == "needs_ocr" else ""))
         elif response.status_code == 404:
@@ -539,6 +557,100 @@ class Pipeline:
             return None
         return {path for row in response.json().get("judgments", []) for path in (row.get("pdf_path"), row.get("source_pdf_url")) if path}
 
+    def incomplete_on_site(self, court: str) -> list[dict] | None:
+        """This court's judgments on the site that lack the PDF link, the stored file or the text."""
+        if not self.settings.import_url or not self.settings.import_token:
+            return None
+        url = re.sub(r"/import/?$", "/incomplete", self.settings.import_url)
+        try:
+            response = self.session.get(url, params={"court": court.lower()}, headers={"Authorization": f"Bearer {self.settings.import_token}", "Accept": "application/json"}, timeout=120)
+        except requests.RequestException as exc:
+            logger.warning("Backfill skipped: could not ask the site which judgments are incomplete: %s", exc)
+            return None
+        if response.status_code == 401:
+            logger.error("Backfill skipped: the site rejected JUDGMENTS_IMPORT_TOKEN (HTTP 401).")
+            return None
+        if response.status_code != 200:
+            logger.warning("Backfill skipped: %s answered HTTP %s (deploy the site first?).", url, response.status_code)
+            return None
+        try:
+            return list(response.json().get("judgments", []))
+        except ValueError:
+            logger.warning("Backfill skipped: the site's answer was not JSON.")
+            return None
+
+    def backfill(self, found: list[JudgmentRecord], *, dry_run: bool = False, limit: int | None = None) -> int:
+        """Fill in what earlier runs missed, for judgments ALREADY on the site: the court's PDF link
+        (pdf_path), the stored PDF file (stored_pdf_path) and the page text + keywords. The site says
+        what is missing (GET /api/judgments/incomplete), so this works even without storage/state.json
+        and for judgments imported by an older scraper or by hand. PDFs that failed in the last week are
+        left for later. Runs automatically after every import run (and after --index-only)."""
+        if not found or not (self.store_pdf or self.index_text):
+            return 0
+        court = found[0].court
+        rows = self.incomplete_on_site(court)
+        if rows is None:
+            return 1 if not dry_run else 0
+
+        by_pdf = {r.pdf_path: r for r in found}
+        by_identity: dict[tuple[str, str], JudgmentRecord] = {}
+        for r in found:
+            by_identity.setdefault(_identity(r.case_number, r.title), r)
+
+        relink: list[JudgmentRecord] = []
+        todo: list[JudgmentRecord] = []
+        counts = {"link": 0, "file": 0, "text": 0, "later": 0, "unknown": 0}
+        for row in rows:
+            record = by_pdf.get(row.get("pdf_path") or "") or by_pdf.get(row.get("source_pdf_url") or "") or by_identity.get(_identity(row.get("case_number"), row.get("title")))
+            if record is None:
+                # Not in this run's listing (older import, a different page): use the site's own PDF link.
+                url = row.get("pdf_path") or row.get("source_pdf_url")
+                if not url:
+                    counts["unknown"] += 1
+                    continue
+                record = JudgmentRecord(court=court, case_type="", case_number=str(row.get("case_number") or ""), title=str(row.get("title") or ""), judges="", decision_date=row.get("decision_date"), pdf_path=url, source_url="", slug="")
+            elif row.get("needs_pdf_link"):
+                relink.append(record)
+                counts["link"] += 1
+
+            needs_file = bool(row.get("needs_file")) and self.store_pdf
+            needs_text = bool(row.get("needs_text")) and self.index_text
+            if not (needs_file or needs_text):
+                continue
+            if self.state.recently_unreadable(record.pdf_path):
+                counts["later"] += 1
+                continue
+            counts["file"] += int(needs_file)
+            counts["text"] += int(needs_text)
+            if not dry_run:
+                # The site is the truth: resend only what it lacks (and nothing it already has).
+                (self.state.stored.discard if needs_file else self.state.mark_stored)(record.pdf_path)
+                (self.state.indexed.discard if needs_text else self.state.mark_indexed)(record.pdf_path)
+            todo.append(record)
+
+        logger.info(
+            "Backfill: %d %s judgments on the site are incomplete; missing PDF link: %d, stored PDF: %d, text: %d; failed in the last week (later): %d; no PDF link anywhere: %d.",
+            len(rows), court, counts["link"], counts["file"], counts["text"], counts["later"], counts["unknown"],
+        )
+        if limit:
+            todo = todo[:limit]
+        if dry_run:
+            if todo or relink:
+                logger.info("Dry run: a real run would now fill in %d judgments (and re-send the PDF link of %d).", len(todo), len(relink))
+            return 0
+        if not todo and not relink:
+            return 0
+
+        for record in relink:
+            status, error = self.post(record.as_payload())
+            if status == "failed":
+                logger.warning("PDF link backfill failed for %s: %s", record.case_number, error)
+            else:
+                self.state.mark(record.pdf_path)
+            time.sleep(IMPORT_DELAY)
+
+        return self.index_existing(todo, limit=None, resend=False)
+
     def index_existing(self, found: list[JudgmentRecord], *, limit: int | None, resend: bool, force: set[str] | None = None) -> int:
         """Backfill text + keywords (and the stored PDF) for judgments ALREADY on the site, without
         re-importing their metadata. Matches by PDF URL on the /text and /pdf endpoints, so it never
@@ -595,7 +707,8 @@ class Pipeline:
             logger.info("The site lists %d %s judgments with partial / empty text.", len(force), court)
             return self.index_existing(found, limit=limit, resend=False, force=force)
         if index_only:
-            return self.index_existing(found, limit=limit, resend=resend)
+            code = self.index_existing(found, limit=limit, resend=resend)
+            return max(code, self.backfill(found, limit=limit))
         self.store_active = self.store_pdf and not dry_run  # a dry run never uploads files
         new = self.pending(found, resend)
         logger.info(
@@ -624,6 +737,7 @@ class Pipeline:
             self.citations.save()
             self.summarizer.save()
             report_dry_run(found, enriched, groups, self.state, output or self.storage / "dry-run-results.json", self.text_results)
+            self.backfill(found, dry_run=True, limit=limit)
             return 0
 
         if not self.settings.import_url or not self.settings.import_token:
@@ -637,6 +751,13 @@ class Pipeline:
                 time.sleep(IMPORT_DELAY)
             status, error = self.post(record.as_payload())
             counts[status] += 1
+            if status == "failed" and (error or "").startswith("HTTP 401"):
+                logger.error(
+                    "The site rejected JUDGMENTS_IMPORT_TOKEN (HTTP 401): nothing can be imported, stored or indexed. "
+                    "Make the token in this .env equal JUDGMENTS_IMPORT_TOKEN in the site's .env (docs/judgment-automation.md)."
+                )
+                self.save_caches()
+                return 1
             if status == "failed":
                 logger.error("[%d/%d] Failed: %s %s -> %s", index, len(new), record.case_type, record.case_number, error)
             else:
@@ -651,6 +772,9 @@ class Pipeline:
 
         self.save_caches()
         logger.info("Completed. Imported=%d Already there=%d Failed=%d.", counts["imported"], counts["duplicate"], counts["failed"])
+
+        # Judgments already on the site that still lack the PDF link, the stored file or the text.
+        self.backfill(found, limit=limit)
 
         # Scanned PDFs that were waiting for OCR: index them now that Tesseract is available.
         waiting = [r for r in found if r.pdf_path in self.state.needs_ocr]

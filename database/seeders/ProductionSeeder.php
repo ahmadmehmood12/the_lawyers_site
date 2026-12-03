@@ -33,6 +33,7 @@ class ProductionSeeder extends Seeder
         DocumentTemplateSeeder::class,   // Drafting templates
         LegalFormSeeder::class,          // Wakalatnama and Power of Attorney forms
         FaqSeeder::class,                // FAQs (English and Urdu)
+        LegalToolsSeeder::class,         // Legal Tools: dictionary, guides, statute library, calculator rules (under review outside local)
         ShowcaseSeeder::class,           // Testimonials and Team & founders (hidden samples outside local)
         VideoReviewSeeder::class,        // Video reviews (hidden samples outside local)
     ];

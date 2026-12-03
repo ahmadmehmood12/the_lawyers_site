@@ -1,6 +1,6 @@
 # Implementation Status
 
-Updated: 2026-11-22
+Updated: 2026-12-03
 
 The app is wired to the real Laravel REST API (`/api/v1`, Sanctum). Mock data and demo login are removed.
 
@@ -30,5 +30,14 @@ Navigation: `RootNavigator` → splash/onboarding → auth stack → verify emai
 | Shared kit | `components/Form.tsx` (Picker, DateField, TimeField, SwitchRow, useForm, FormScreen), `api/web.ts` (webPage/webPost/webPut, formData uploads, openFile download+share, uuid) |
 New dependencies: expo-document-picker, expo-sharing, react-native-webview.
 
+## Added 2026-12-03: Legal Tools (web bridge, same actions as the web)
+| Area | Screens |
+|---|---|
+| Legal Tools | `workspace/LegalToolsScreens` — `LegalToolsHomeScreen` (search across tools/terms/sections/guides, category lists, recently used, guides, recent terms), `LegalToolScreen` (form rendered from the server's field schema: money/number/counter/select/chips/toggle/date/repeater, server calculation, result, Save / Update saved / Save as new, PDF + print via share sheet), `LegalCalculationsScreen` (own saved calculations, tool filter, search, load more), `LegalCalculationScreen` (rename, edit inputs, recalculate, duplicate, view PDF, share/print, delete) |
+| Reference | `workspace/LegalLibraryScreens` — dictionary (category, letter, EN/UR search), term, library (section-number search, statutes, guides), act, section (EN + Urdu explanation, verified case law, related, prev/next), practice guide (English / اردو) |
+| Shared | `lib/legalTools.ts` (types, `formatValue`, `isVisible` = server rule, `filteredOptions`, Feather icon per tool), `screens/workspace/LegalToolForm.tsx` (`ToolForm`, `ToolResultView`), `api/web.ts` `postFile()` (POST → file → share sheet) |
+| Entry points | More tile "Legal Tools" and Home "Legal tools" shortcuts, both only with org permission `legal_tools.use` |
+No new dependencies.
+
 ## Checks
-`npm run typecheck` clean; `npx expo export --platform android` bundles (2026-11-24). No automated test suite.
+`npm run typecheck` clean; `npx expo export --platform android` bundles (2026-11-24, again 2026-12-03 with Legal Tools). No automated test suite.

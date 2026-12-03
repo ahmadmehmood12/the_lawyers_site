@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\EmailTemplateController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\JudgeTransferController;
 use App\Http\Controllers\Admin\LegalFormTemplateController;
+use App\Http\Controllers\Admin\LegalTools\LegalContentController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PlatformController;
@@ -117,6 +118,18 @@ Route::middleware(['auth', 'verified', 'account:platform'])->prefix('admin')->na
         Route::put('faqs/{faq}', [FaqController::class, 'update'])->name('faqs.update');
         Route::put('faqs/{faq}/toggle', [FaqController::class, 'toggle'])->name('faqs.toggle');
         Route::delete('faqs/{faq}', [FaqController::class, 'destroy'])->name('faqs.destroy');
+    });
+
+    // Legal Tools content and calculator rules (docs/Modules/Legal-Tools.md#admin). Publishing needs legal_content.publish (checked in ContentWorkflow).
+    Route::middleware('permission:legal_content.manage')->prefix('legal-tools')->name('legal-tools.')->group(function () {
+        Route::get('/', [LegalContentController::class, 'overview'])->name('overview');
+        Route::get('{type}', [LegalContentController::class, 'index'])->whereIn('type', array_keys(LegalContentController::TYPES))->name('index');
+        Route::post('{type}', [LegalContentController::class, 'store'])->whereIn('type', array_keys(LegalContentController::TYPES))->name('store');
+        Route::post('{type}/bulk', [LegalContentController::class, 'bulk'])->whereIn('type', array_keys(LegalContentController::TYPES))->name('bulk');
+        Route::put('{type}/{id}', [LegalContentController::class, 'update'])->whereIn('type', array_keys(LegalContentController::TYPES))->whereNumber('id')->name('update');
+        Route::post('{type}/{id}/status', [LegalContentController::class, 'status'])->whereIn('type', array_keys(LegalContentController::TYPES))->whereNumber('id')->name('status');
+        Route::get('{type}/{id}/history', [LegalContentController::class, 'history'])->whereIn('type', array_keys(LegalContentController::TYPES))->whereNumber('id')->name('history');
+        Route::delete('{type}/{id}', [LegalContentController::class, 'destroy'])->whereIn('type', array_keys(LegalContentController::TYPES))->whereNumber('id')->name('destroy');
     });
 
     Route::middleware('permission:support.manage')->group(function () {

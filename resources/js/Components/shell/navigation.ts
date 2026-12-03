@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-    Activity, BadgeCheck, CalendarRange, Clapperboard, Mail, Quote, UsersRound, BarChart3, Bell, BookOpen, Briefcase, Building2, CalendarClock, CalendarDays, ClipboardList, CreditCard, FileSignature, FileText, Gavel, Heart,
+    Activity, BadgeCheck, Calculator, CalendarRange, Clapperboard, Mail, Quote, UsersRound, BarChart3, Bell, BookOpen, Briefcase, Building2, CalendarClock, CalendarDays, ClipboardList, CreditCard, FileSignature, FileText, Gavel, Heart,
     LayoutDashboard, Landmark, MapPinned, MessageSquare, Newspaper, Receipt, ScrollText, Search, Settings, ShieldCheck, Sparkles, Star, Tags, UserCog, Users, Wallet, AlertOctagon, Globe, HelpCircle, Inbox, KeyRound, Scale, Stamp,
 } from 'lucide-react';
 
@@ -27,6 +27,7 @@ export const workspaceNav: NavGroup[] = [
             { label: 'Legal Drafting', route: 'drafts.index', icon: FileSignature, match: 'drafts.*', permission: 'drafts.manage' },
             { label: 'Wakalatnama & POA', route: 'legal-forms.index', icon: Stamp, match: 'legal-forms.*', permission: 'drafts.manage' },
             { label: 'AI Assistant', route: 'ai.index', icon: Sparkles, match: 'ai.*', permission: 'ai.use' },
+            { label: 'Legal Tools', route: 'legal-tools.index', icon: Calculator, match: 'legal-tools.*', permission: 'legal_tools.use' },
         ],
     },
     {
@@ -88,6 +89,7 @@ export const adminNav: NavGroup[] = [
         items: [
             { label: 'Templates', route: 'admin.templates.index', icon: ScrollText, match: 'admin.templates.*', platform: 'templates.manage' },
             { label: 'Legal Forms', route: 'admin.legal-forms.index', icon: Stamp, match: 'admin.legal-forms.*', platform: 'templates.manage' },
+            { label: 'Legal Tools', route: 'admin.legal-tools.overview', icon: Calculator, match: 'admin.legal-tools.*', platform: 'legal_content.manage' },
             { label: 'Reported Judgments', route: 'admin.judgments.index', icon: Scale, match: 'admin.judgments.*', platform: 'content.moderate' },
             { label: 'Articles & reviews', route: 'admin.articles.index', icon: Newspaper, match: 'admin.articles.*', platform: 'content.moderate' },
             { label: 'Testimonials', route: 'admin.testimonials.index', icon: Quote, match: 'admin.testimonials.*', platform: 'content.moderate' },

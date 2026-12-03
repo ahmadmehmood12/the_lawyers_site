@@ -44,6 +44,8 @@ class RoleController extends Controller
             'reports.view' => __('See platform reports'),
             'exports.run' => __('Export data'),
             'analytics.platform' => __('See the platform analytics dashboard'),
+            'legal_content.manage' => __('Write and edit Legal Tools content and rules, and send them for review'),
+            'legal_content.publish' => __('Review, publish and archive Legal Tools content and rules'),
         ];
     }
 

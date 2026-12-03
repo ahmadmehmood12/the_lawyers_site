@@ -2541,6 +2541,116 @@
                 }
             }
         },
+        "/api/v1/auth/google": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Continue with Google",
+                "description": "Send the Google ID token from the app's Google sign-in. Existing account: signs in (or returns a two-factor challenge). New email: returns google_signup=true with a signup_token (30 min) to send as google_token to /auth/register (no password needed). 404 when Google sign-in is disabled in Admin.",
+                "operationId": "authGoogle",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_token"
+                                ],
+                                "properties": {
+                                    "id_token": {
+                                        "type": "string",
+                                        "example": "eyJhbGciOiJSUzI1NiIs…"
+                                    },
+                                    "device_name": {
+                                        "type": "string",
+                                        "example": "iPhone 16"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Signed in, two-factor challenge, or sign-up needed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Signed in."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "token": {
+                                                    "type": "string",
+                                                    "example": "12|Xk9…"
+                                                },
+                                                "two_factor": {
+                                                    "type": "boolean",
+                                                    "example": false
+                                                },
+                                                "google_signup": {
+                                                    "type": "boolean",
+                                                    "example": false
+                                                },
+                                                "signup_token": {
+                                                    "type": "string",
+                                                    "example": "eyJpdiI6…"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Google sign-in is not enabled"
+                    },
+                    "422": {
+                        "description": "Invalid token, unverified email or suspended account",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Your Google account has no verified email address."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "id_token": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/auth/two-factor-challenge": {
             "post": {
                 "tags": [
@@ -2875,6 +2985,11 @@
                                     "device_name": {
                                         "type": "string",
                                         "example": "iPhone 16"
+                                    },
+                                    "google_token": {
+                                        "description": "signup_token from /auth/google: registers without a password",
+                                        "type": "string",
+                                        "example": "eyJpdiI6…"
                                     }
                                 },
                                 "type": "object"
@@ -13027,6 +13142,1318 @@
                 "summary": "Analytics Index",
                 "description": "Runs the web action AnalyticsController@App\\Http\\Controllers\\Workspace\\AnalyticsController (web route analytics.index) — identical validation, permissions and notifications.",
                 "operationId": "webAnalyticsIndexGet",
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Index",
+                "description": "Runs the web action LegalToolController@index (web route legal-tools.index) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsIndexGet",
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/calculations": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Calculations Index",
+                "description": "Runs the web action SavedCalculationController@index (web route legal-tools.calculations.index) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsCalculationsIndexGet",
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Calculations Store",
+                "description": "Runs the web action SavedCalculationController@store (web route legal-tools.calculations.store) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsCalculationsStorePost",
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/calculations/{calculation}": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Calculations Show",
+                "description": "Runs the web action SavedCalculationController@show (web route legal-tools.calculations.show) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsCalculationsShowGet",
+                "parameters": [
+                    {
+                        "name": "calculation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Calculations Update",
+                "description": "Runs the web action SavedCalculationController@update (web route legal-tools.calculations.update) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsCalculationsUpdatePut",
+                "parameters": [
+                    {
+                        "name": "calculation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Calculations Destroy",
+                "description": "Runs the web action SavedCalculationController@destroy (web route legal-tools.calculations.destroy) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsCalculationsDestroyDelete",
+                "parameters": [
+                    {
+                        "name": "calculation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/calculations/{calculation}/duplicate": {
+            "post": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Calculations Duplicate",
+                "description": "Runs the web action SavedCalculationController@duplicate (web route legal-tools.calculations.duplicate) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsCalculationsDuplicatePost",
+                "parameters": [
+                    {
+                        "name": "calculation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/calculations/{calculation}/pdf": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Calculations Pdf",
+                "description": "Runs the web action SavedCalculationController@pdf (web route legal-tools.calculations.pdf) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsCalculationsPdfGet",
+                "parameters": [
+                    {
+                        "name": "calculation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/dictionary": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Dictionary",
+                "description": "Runs the web action LegalLibraryController@dictionary (web route legal-tools.dictionary) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsDictionaryGet",
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/dictionary/{term}": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Terms Show",
+                "description": "Runs the web action LegalLibraryController@term (web route legal-tools.terms.show) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsTermsShowGet",
+                "parameters": [
+                    {
+                        "name": "term",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/library": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Library",
+                "description": "Runs the web action LegalLibraryController@library (web route legal-tools.library) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsLibraryGet",
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/library/{act}": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Acts Show",
+                "description": "Runs the web action LegalLibraryController@act (web route legal-tools.acts.show) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsActsShowGet",
+                "parameters": [
+                    {
+                        "name": "act",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/library/{act}/sections/{section}": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Sections Show",
+                "description": "Runs the web action LegalLibraryController@section (web route legal-tools.sections.show) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsSectionsShowGet",
+                "parameters": [
+                    {
+                        "name": "act",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "section",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/guides/{guide}": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Guides Show",
+                "description": "Runs the web action LegalLibraryController@guide (web route legal-tools.guides.show) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsGuidesShowGet",
+                "parameters": [
+                    {
+                        "name": "guide",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/{tool}": {
+            "get": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Show",
+                "description": "Runs the web action LegalToolController@show (web route legal-tools.show) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsShowGet",
+                "parameters": [
+                    {
+                        "name": "tool",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/{tool}/calculate": {
+            "post": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Calculate",
+                "description": "Runs the web action LegalToolController@calculate (web route legal-tools.calculate) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsCalculatePost",
+                "parameters": [
+                    {
+                        "name": "tool",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (account type, organization permission or plan)"
+                    },
+                    "404": {
+                        "description": "Not found / belongs to another organization"
+                    },
+                    "422": {
+                        "description": "Validation error or the web's error message",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/workspace/legal-tools/{tool}/pdf": {
+            "post": {
+                "tags": [
+                    "V1 Workspace"
+                ],
+                "summary": "Legal Tools Pdf",
+                "description": "Runs the web action LegalToolController@pdf (web route legal-tools.pdf) — identical validation, permissions and notifications.",
+                "operationId": "webLegalToolsPdfPost",
+                "parameters": [
+                    {
+                        "name": "tool",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Success (page data, or the web's flash message + next route); files stream as application/pdf etc.",

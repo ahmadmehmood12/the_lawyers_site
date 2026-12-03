@@ -66,6 +66,14 @@ were imported *before* these features — without changing any other column — 
 It matches each judgment by its PDF URL — or, if the court changed the PDF link since import, by **court + case number + title** (the same identity check the import uses) — and sends **only** text/keywords/PDF (no metadata import, no
 duplicates). `--resend --index-only` redoes all of them.
 
+**Automatic backfill on every run (2026-12-03).** A normal run (and `--index-only`) now also asks the site
+`GET /api/judgments/incomplete?court=scp` which SC judgments still lack the court PDF link (`pdf_path`), the stored
+PDF (`stored_pdf_path`) or the text, and fills exactly those in: the link by re-sending the listing row, the file by
+uploading the PDF, the text + keywords from the same download. It works from the site's own data, so it needs no
+`state.json` and also repairs judgments imported earlier or by hand. PDFs that fail are retried after a week.
+**If the log says HTTP 401**, the site rejected `JUDGMENTS_IMPORT_TOKEN` (it must equal the site's `.env`); the run
+stops at once, because without an accepted import nothing can be stored or indexed.
+
 **Citations.** When a court page has no citation the column is left empty. The import **never overwrites a
 filled field**, so re-running later (`--resend`) fills an empty citation once the court publishes it — a
 fast citation-only pass is `--resend --no-store-pdf --no-index-text` (SHC/SC) or `--resend` (LHC/PHC).

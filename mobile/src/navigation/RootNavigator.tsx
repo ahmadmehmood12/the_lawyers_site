@@ -25,6 +25,8 @@ import { DocumentsScreen } from '@/screens/workspace/DocumentsScreen';
 import { DraftEditorScreen, DraftsScreen } from '@/screens/workspace/DraftsScreen';
 import { HearingFormScreen } from '@/screens/workspace/HearingFormScreen';
 import { InvoiceDetailScreen, InvoiceFormScreen, WorkspaceInvoicesScreen } from '@/screens/workspace/InvoiceScreens';
+import { LegalActScreen, LegalDictionaryScreen, LegalGuideScreen, LegalLibraryScreen, LegalSectionScreen, LegalTermScreen } from '@/screens/workspace/LegalLibraryScreens';
+import { LegalCalculationScreen, LegalCalculationsScreen, LegalToolScreen, LegalToolsHomeScreen } from '@/screens/workspace/LegalToolsScreens';
 import { TasksScreen } from '@/screens/workspace/TasksScreen';
 import { WorkspaceAppointmentsScreen } from '@/screens/workspace/WorkspaceAppointmentsScreen';
 import { NotificationPrefsScreen, NotificationsScreen } from '@/screens/account/NotificationsScreens';
@@ -183,6 +185,16 @@ function AppStack({ role }: { role: Role }) {
       <Stack.Screen name="Analytics" component={AnalyticsScreen} options={{ title: 'Analytics' }} />
       <Stack.Screen name="ProfileEditor" component={ProfileEditorScreen} options={{ title: 'My public profile' }} />
       <Stack.Screen name="Verification" component={VerificationScreen} options={{ title: 'Verification' }} />
+      <Stack.Screen name="LegalTools" component={LegalToolsHomeScreen} options={{ title: 'Legal Tools' }} />
+      <Stack.Screen name="LegalTool" component={LegalToolScreen} options={({ route }) => ({ title: route.params.name ?? 'Calculator' })} />
+      <Stack.Screen name="LegalCalculations" component={LegalCalculationsScreen} options={{ title: 'Saved calculations' }} />
+      <Stack.Screen name="LegalCalculation" component={LegalCalculationScreen} options={{ title: 'Saved calculation' }} />
+      <Stack.Screen name="LegalDictionary" component={LegalDictionaryScreen} options={{ title: 'Legal dictionary' }} />
+      <Stack.Screen name="LegalTerm" component={LegalTermScreen} options={{ title: 'Term' }} />
+      <Stack.Screen name="LegalLibrary" component={LegalLibraryScreen} options={{ title: 'Legal reference library' }} />
+      <Stack.Screen name="LegalAct" component={LegalActScreen} options={{ title: 'Statute' }} />
+      <Stack.Screen name="LegalSection" component={LegalSectionScreen} options={{ title: 'Section' }} />
+      <Stack.Screen name="LegalGuide" component={LegalGuideScreen} options={{ title: 'Practice guide' }} />
     </Stack.Navigator>
   );
 }

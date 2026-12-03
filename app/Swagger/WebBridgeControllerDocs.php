@@ -15,6 +15,7 @@ namespace App\Swagger;
  *     operationId="webClientsCreateGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -29,7 +30,9 @@ namespace App\Swagger;
  *     operationId="webClientsStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json", @OA\Schema(type="object", required={"type", "name", "company_name", "preferred_locale"},
+ *
  *             @OA\Property(property="type", type="string", description="required"),
  *             @OA\Property(property="name", type="string", description="required|string|max:160"),
  *             @OA\Property(property="company_name", type="string", description="nullable|required_if:type,business|string|max:160"),
@@ -44,6 +47,7 @@ namespace App\Swagger;
  *             @OA\Property(property="notes", type="string", description="nullable|string|max:5000"),
  *             @OA\Property(property="whatsapp_consent", type="boolean", description="boolean")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -58,7 +62,9 @@ namespace App\Swagger;
  *     operationId="webClientsEditGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="client", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -73,8 +79,11 @@ namespace App\Swagger;
  *     operationId="webClientsUpdatePut",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="client", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json", @OA\Schema(type="object", required={"type", "name", "company_name", "preferred_locale"},
+ *
  *             @OA\Property(property="type", type="string", description="required"),
  *             @OA\Property(property="name", type="string", description="required|string|max:160"),
  *             @OA\Property(property="company_name", type="string", description="nullable|required_if:type,business|string|max:160"),
@@ -89,6 +98,7 @@ namespace App\Swagger;
  *             @OA\Property(property="notes", type="string", description="nullable|string|max:5000"),
  *             @OA\Property(property="whatsapp_consent", type="boolean", description="boolean")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -103,7 +113,9 @@ namespace App\Swagger;
  *     operationId="webClientsDestroyDelete",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="client", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -118,7 +130,9 @@ namespace App\Swagger;
  *     operationId="webClientsPortalInvitePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="client", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -133,6 +147,7 @@ namespace App\Swagger;
  *     operationId="webCasesCreateGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -147,7 +162,9 @@ namespace App\Swagger;
  *     operationId="webCasesStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json", @OA\Schema(type="object", required={"title", "case_type", "status", "priority", "fir_number", "client_ids"},
+ *
  *             @OA\Property(property="title", type="string", description="required|string|max:255"),
  *             @OA\Property(property="case_number", type="string", description="nullable|string|max:100"),
  *             @OA\Property(property="case_type", type="string", description="required"),
@@ -182,6 +199,7 @@ namespace App\Swagger;
  *             @OA\Property(property="lead_lawyer_id", type="integer", description="sometimes|nullable|integer"),
  *             @OA\Property(property="parties", type="array", @OA\Items(type="object"), description="sometimes|array|max:50")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -196,7 +214,9 @@ namespace App\Swagger;
  *     operationId="webCasesEditGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="case", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -211,8 +231,11 @@ namespace App\Swagger;
  *     operationId="webCasesUpdatePut",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="case", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json", @OA\Schema(type="object", required={"title", "case_type", "status", "priority", "fir_number", "client_ids"},
+ *
  *             @OA\Property(property="title", type="string", description="required|string|max:255"),
  *             @OA\Property(property="case_number", type="string", description="nullable|string|max:100"),
  *             @OA\Property(property="case_type", type="string", description="required"),
@@ -247,6 +270,7 @@ namespace App\Swagger;
  *             @OA\Property(property="lead_lawyer_id", type="integer", description="sometimes|nullable|integer"),
  *             @OA\Property(property="parties", type="array", @OA\Items(type="object"), description="sometimes|array|max:50")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -261,7 +285,9 @@ namespace App\Swagger;
  *     operationId="webCasesArchivePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="case", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -276,8 +302,11 @@ namespace App\Swagger;
  *     operationId="webCasesHearingsStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="case", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json", @OA\Schema(type="object", required={"hearing_date", "hearing_type"},
+ *
  *             @OA\Property(property="hearing_date", type="string", description="required|date"),
  *             @OA\Property(property="hearing_time", type="string", description="nullable|date_format:H:i"),
  *             @OA\Property(property="hearing_type", type="string", description="required"),
@@ -290,6 +319,7 @@ namespace App\Swagger;
  *             @OA\Property(property="preparation_notes", type="string", description="nullable|string|max:5000"),
  *             @OA\Property(property="visible_to_client", type="boolean", description="boolean")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -304,8 +334,11 @@ namespace App\Swagger;
  *     operationId="webHearingsUpdatePut",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="hearing", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json", @OA\Schema(type="object", required={"hearing_date", "hearing_type"},
+ *
  *             @OA\Property(property="hearing_date", type="string", description="required|date"),
  *             @OA\Property(property="hearing_time", type="string", description="nullable|date_format:H:i"),
  *             @OA\Property(property="hearing_type", type="string", description="required"),
@@ -318,6 +351,7 @@ namespace App\Swagger;
  *             @OA\Property(property="preparation_notes", type="string", description="nullable|string|max:5000"),
  *             @OA\Property(property="visible_to_client", type="boolean", description="boolean")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -332,7 +366,9 @@ namespace App\Swagger;
  *     operationId="webHearingsReschedulePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="hearing", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -347,7 +383,9 @@ namespace App\Swagger;
  *     operationId="webHearingsCancelPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="hearing", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -362,8 +400,11 @@ namespace App\Swagger;
  *     operationId="webHearingsOutcomePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="hearing", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="multipart/form-data", @OA\Schema(type="object", required={"held_on", "next_hearing_date"},
+ *
  *             @OA\Property(property="held_on", type="string", description="required|date|before_or_equal:today"),
  *             @OA\Property(property="lawyer_attendance", type="string", description="nullable"),
  *             @OA\Property(property="client_attendance", type="string", description="nullable"),
@@ -383,6 +424,7 @@ namespace App\Swagger;
  *             @OA\Property(property="next_hearing_type", type="string", description="nullable"),
  *             @OA\Property(property="order_photo", type="string", format="binary", description="nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -397,6 +439,7 @@ namespace App\Swagger;
  *     operationId="webTasksIndexGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -411,7 +454,9 @@ namespace App\Swagger;
  *     operationId="webTasksStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json", @OA\Schema(type="object", required={"title", "priority"},
+ *
  *             @OA\Property(property="title", type="string", description="required|string|max:255"),
  *             @OA\Property(property="description", type="string", description="nullable|string|max:5000"),
  *             @OA\Property(property="legal_case_id", type="integer", description="nullable|integer"),
@@ -422,6 +467,7 @@ namespace App\Swagger;
  *             @OA\Property(property="priority", type="string", description="required"),
  *             @OA\Property(property="status", type="string", description="sometimes")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -436,8 +482,11 @@ namespace App\Swagger;
  *     operationId="webTasksUpdatePut",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="task", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json", @OA\Schema(type="object", required={"title", "priority"},
+ *
  *             @OA\Property(property="title", type="string", description="required|string|max:255"),
  *             @OA\Property(property="description", type="string", description="nullable|string|max:5000"),
  *             @OA\Property(property="legal_case_id", type="integer", description="nullable|integer"),
@@ -448,6 +497,7 @@ namespace App\Swagger;
  *             @OA\Property(property="priority", type="string", description="required"),
  *             @OA\Property(property="status", type="string", description="sometimes")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -462,7 +512,9 @@ namespace App\Swagger;
  *     operationId="webTasksTogglePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="task", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -477,7 +529,9 @@ namespace App\Swagger;
  *     operationId="webTasksStatusPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="task", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -492,6 +546,7 @@ namespace App\Swagger;
  *     operationId="webDocumentsIndexGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -506,6 +561,7 @@ namespace App\Swagger;
  *     operationId="webDocumentsStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -520,7 +576,9 @@ namespace App\Swagger;
  *     operationId="webDocumentsShowGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="document", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -535,7 +593,9 @@ namespace App\Swagger;
  *     operationId="webDocumentsUpdatePut",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="document", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -550,7 +610,9 @@ namespace App\Swagger;
  *     operationId="webDocumentsDestroyDelete",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="document", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -565,7 +627,9 @@ namespace App\Swagger;
  *     operationId="webDocumentsVersionsStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="document", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -580,8 +644,10 @@ namespace App\Swagger;
  *     operationId="webDocumentsDownloadGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="document", in="path", required=true, @OA\Schema(type="string")),
  *     @OA\Parameter(name="version", in="path", required=false, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -596,7 +662,9 @@ namespace App\Swagger;
  *     operationId="webDocumentsSharesStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="document", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -611,6 +679,7 @@ namespace App\Swagger;
  *     operationId="webDraftsIndexGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -625,6 +694,7 @@ namespace App\Swagger;
  *     operationId="webDraftsCreateGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -639,6 +709,7 @@ namespace App\Swagger;
  *     operationId="webDraftsStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -653,7 +724,9 @@ namespace App\Swagger;
  *     operationId="webDraftsEditGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="draft", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -668,7 +741,9 @@ namespace App\Swagger;
  *     operationId="webDraftsUpdatePut",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="draft", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -683,7 +758,9 @@ namespace App\Swagger;
  *     operationId="webDraftsStatusPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="draft", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -698,8 +775,10 @@ namespace App\Swagger;
  *     operationId="webDraftsExportGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="draft", in="path", required=true, @OA\Schema(type="string")),
  *     @OA\Parameter(name="format", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -714,6 +793,7 @@ namespace App\Swagger;
  *     operationId="webMessagesIndexGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -728,6 +808,7 @@ namespace App\Swagger;
  *     operationId="webMessagesStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -742,6 +823,7 @@ namespace App\Swagger;
  *     operationId="webMessagesLawyersGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -756,6 +838,7 @@ namespace App\Swagger;
  *     operationId="webMessagesDirectPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -770,6 +853,7 @@ namespace App\Swagger;
  *     operationId="webMessagesReadAllPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -784,7 +868,9 @@ namespace App\Swagger;
  *     operationId="webMessagesShowGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="conversation", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -799,7 +885,9 @@ namespace App\Swagger;
  *     operationId="webMessagesSendPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="conversation", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -814,7 +902,9 @@ namespace App\Swagger;
  *     operationId="webMessagesReadPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="conversation", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -829,7 +919,9 @@ namespace App\Swagger;
  *     operationId="webMessagesArchivePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="conversation", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -844,8 +936,10 @@ namespace App\Swagger;
  *     operationId="webMessagesAttachmentGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="conversation", in="path", required=true, @OA\Schema(type="string")),
  *     @OA\Parameter(name="message", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -860,6 +954,7 @@ namespace App\Swagger;
  *     operationId="webInvoicesCreateGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -874,7 +969,9 @@ namespace App\Swagger;
  *     operationId="webInvoicesStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json", @OA\Schema(type="object", required={"client_id", "issue_date", "items"},
+ *
  *             @OA\Property(property="client_id", type="integer", description="required|integer"),
  *             @OA\Property(property="legal_case_id", type="integer", description="nullable|integer"),
  *             @OA\Property(property="issue_date", type="string", description="required|date"),
@@ -884,6 +981,7 @@ namespace App\Swagger;
  *             @OA\Property(property="notes", type="string", description="nullable|string|max:2000"),
  *             @OA\Property(property="items", type="array", @OA\Items(type="object"), description="required|array|min:1|max:100")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -898,7 +996,9 @@ namespace App\Swagger;
  *     operationId="webInvoicesEditGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="invoice", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -913,8 +1013,11 @@ namespace App\Swagger;
  *     operationId="webInvoicesUpdatePut",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="invoice", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json", @OA\Schema(type="object", required={"client_id", "issue_date", "items"},
+ *
  *             @OA\Property(property="client_id", type="integer", description="required|integer"),
  *             @OA\Property(property="legal_case_id", type="integer", description="nullable|integer"),
  *             @OA\Property(property="issue_date", type="string", description="required|date"),
@@ -924,6 +1027,7 @@ namespace App\Swagger;
  *             @OA\Property(property="notes", type="string", description="nullable|string|max:2000"),
  *             @OA\Property(property="items", type="array", @OA\Items(type="object"), description="required|array|min:1|max:100")
  *     ))),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -938,7 +1042,9 @@ namespace App\Swagger;
  *     operationId="webInvoicesIssuePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="invoice", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -953,7 +1059,9 @@ namespace App\Swagger;
  *     operationId="webInvoicesVoidPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="invoice", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -968,7 +1076,9 @@ namespace App\Swagger;
  *     operationId="webInvoicesPaymentsStorePost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="invoice", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -983,7 +1093,9 @@ namespace App\Swagger;
  *     operationId="webInvoicesPdfGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="invoice", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -998,7 +1110,9 @@ namespace App\Swagger;
  *     operationId="webPaymentsReceiptGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="payment", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1013,6 +1127,7 @@ namespace App\Swagger;
  *     operationId="webAiIndexGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1027,6 +1142,7 @@ namespace App\Swagger;
  *     operationId="webAiRunPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1041,6 +1157,287 @@ namespace App\Swagger;
  *     operationId="webAnalyticsIndexGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools",
+ *     summary="Legal Tools Index",
+ *     description="Runs the web action LegalToolController@index (web route legal-tools.index) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsIndexGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools/calculations",
+ *     summary="Legal Tools Calculations Index",
+ *     description="Runs the web action SavedCalculationController@index (web route legal-tools.calculations.index) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsCalculationsIndexGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Post(
+ *     path="/api/v1/workspace/legal-tools/calculations",
+ *     summary="Legal Tools Calculations Store",
+ *     description="Runs the web action SavedCalculationController@store (web route legal-tools.calculations.store) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsCalculationsStorePost",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools/calculations/{calculation}",
+ *     summary="Legal Tools Calculations Show",
+ *     description="Runs the web action SavedCalculationController@show (web route legal-tools.calculations.show) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsCalculationsShowGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="calculation", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Put(
+ *     path="/api/v1/workspace/legal-tools/calculations/{calculation}",
+ *     summary="Legal Tools Calculations Update",
+ *     description="Runs the web action SavedCalculationController@update (web route legal-tools.calculations.update) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsCalculationsUpdatePut",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="calculation", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Post(
+ *     path="/api/v1/workspace/legal-tools/calculations/{calculation}/duplicate",
+ *     summary="Legal Tools Calculations Duplicate",
+ *     description="Runs the web action SavedCalculationController@duplicate (web route legal-tools.calculations.duplicate) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsCalculationsDuplicatePost",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="calculation", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Delete(
+ *     path="/api/v1/workspace/legal-tools/calculations/{calculation}",
+ *     summary="Legal Tools Calculations Destroy",
+ *     description="Runs the web action SavedCalculationController@destroy (web route legal-tools.calculations.destroy) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsCalculationsDestroyDelete",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="calculation", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools/calculations/{calculation}/pdf",
+ *     summary="Legal Tools Calculations Pdf",
+ *     description="Runs the web action SavedCalculationController@pdf (web route legal-tools.calculations.pdf) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsCalculationsPdfGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="calculation", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools/dictionary",
+ *     summary="Legal Tools Dictionary",
+ *     description="Runs the web action LegalLibraryController@dictionary (web route legal-tools.dictionary) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsDictionaryGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools/dictionary/{term}",
+ *     summary="Legal Tools Terms Show",
+ *     description="Runs the web action LegalLibraryController@term (web route legal-tools.terms.show) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsTermsShowGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="term", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools/library",
+ *     summary="Legal Tools Library",
+ *     description="Runs the web action LegalLibraryController@library (web route legal-tools.library) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsLibraryGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools/library/{act}",
+ *     summary="Legal Tools Acts Show",
+ *     description="Runs the web action LegalLibraryController@act (web route legal-tools.acts.show) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsActsShowGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="act", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools/library/{act}/sections/{section}",
+ *     summary="Legal Tools Sections Show",
+ *     description="Runs the web action LegalLibraryController@section (web route legal-tools.sections.show) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsSectionsShowGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="act", in="path", required=true, @OA\Schema(type="string")),
+ *     @OA\Parameter(name="section", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools/guides/{guide}",
+ *     summary="Legal Tools Guides Show",
+ *     description="Runs the web action LegalLibraryController@guide (web route legal-tools.guides.show) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsGuidesShowGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="guide", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Get(
+ *     path="/api/v1/workspace/legal-tools/{tool}",
+ *     summary="Legal Tools Show",
+ *     description="Runs the web action LegalToolController@show (web route legal-tools.show) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsShowGet",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="tool", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Post(
+ *     path="/api/v1/workspace/legal-tools/{tool}/calculate",
+ *     summary="Legal Tools Calculate",
+ *     description="Runs the web action LegalToolController@calculate (web route legal-tools.calculate) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsCalculatePost",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="tool", in="path", required=true, @OA\Schema(type="string")),
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
+ * @OA\Post(
+ *     path="/api/v1/workspace/legal-tools/{tool}/pdf",
+ *     summary="Legal Tools Pdf",
+ *     description="Runs the web action LegalToolController@pdf (web route legal-tools.pdf) — identical validation, permissions and notifications.",
+ *     operationId="webLegalToolsPdfPost",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Parameter(name="tool", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1055,6 +1452,7 @@ namespace App\Swagger;
  *     operationId="webLawyerProfileEditGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1069,7 +1467,9 @@ namespace App\Swagger;
  *     operationId="webLawyerProfileUpdatePut",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="step", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1084,6 +1484,7 @@ namespace App\Swagger;
  *     operationId="webLawyerProfilePhotoPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1098,6 +1499,7 @@ namespace App\Swagger;
  *     operationId="webLawyerVerificationShowGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1112,6 +1514,7 @@ namespace App\Swagger;
  *     operationId="webLawyerVerificationUploadPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1126,7 +1529,9 @@ namespace App\Swagger;
  *     operationId="webLawyerVerificationDocumentsDestroyDelete",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="document", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1141,7 +1546,9 @@ namespace App\Swagger;
  *     operationId="webLawyerVerificationDocumentsDownloadGet",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="document", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1156,6 +1563,7 @@ namespace App\Swagger;
  *     operationId="webLawyerVerificationSubmitPost",
  *     tags={"V1 Workspace"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1170,6 +1578,7 @@ namespace App\Swagger;
  *     operationId="webPortalDocumentsStorePost",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1184,7 +1593,9 @@ namespace App\Swagger;
  *     operationId="webPortalDocumentsDownloadGet",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="document", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1199,7 +1610,9 @@ namespace App\Swagger;
  *     operationId="webPortalInvoicesPdfGet",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="invoice", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1214,7 +1627,9 @@ namespace App\Swagger;
  *     operationId="webPortalReceiptsShowGet",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="payment", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1229,7 +1644,9 @@ namespace App\Swagger;
  *     operationId="webPortalReviewsStorePost",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="lawyer", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1244,6 +1661,7 @@ namespace App\Swagger;
  *     operationId="webPortalMessagesIndexGet",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1258,6 +1676,7 @@ namespace App\Swagger;
  *     operationId="webPortalMessagesStorePost",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1272,6 +1691,7 @@ namespace App\Swagger;
  *     operationId="webPortalMessagesReadAllPost",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1286,7 +1706,9 @@ namespace App\Swagger;
  *     operationId="webPortalMessagesShowGet",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="conversation", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1301,7 +1723,9 @@ namespace App\Swagger;
  *     operationId="webPortalMessagesSendPost",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="conversation", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1316,7 +1740,9 @@ namespace App\Swagger;
  *     operationId="webPortalMessagesReadPost",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="conversation", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1331,8 +1757,10 @@ namespace App\Swagger;
  *     operationId="webPortalMessagesAttachmentGet",
  *     tags={"V1 Client"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="conversation", in="path", required=true, @OA\Schema(type="string")),
  *     @OA\Parameter(name="message", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1346,6 +1774,7 @@ namespace App\Swagger;
  *     description="Runs the web action ReportedJudgmentController@index (web route judgments.index) — identical validation, permissions and notifications.",
  *     operationId="webJudgmentsIndexGet",
  *     tags={"V1 Judgments"},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=404, description="Not found / belongs to another organization"),
  *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
@@ -1357,7 +1786,9 @@ namespace App\Swagger;
  *     description="Runs the web action ReportedJudgmentController@show (web route judgments.show) — identical validation, permissions and notifications.",
  *     operationId="webJudgmentsShowGet",
  *     tags={"V1 Judgments"},
+ *
  *     @OA\Parameter(name="judgment", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=404, description="Not found / belongs to another organization"),
  *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
@@ -1369,7 +1800,9 @@ namespace App\Swagger;
  *     description="Runs the web action ReportedJudgmentController@viewPdf (web route judgments.pdf) — identical validation, permissions and notifications.",
  *     operationId="webJudgmentsPdfGet",
  *     tags={"V1 Judgments"},
+ *
  *     @OA\Parameter(name="judgment", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=404, description="Not found / belongs to another organization"),
  *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
@@ -1381,7 +1814,9 @@ namespace App\Swagger;
  *     description="Runs the web action ReportedJudgmentController@downloadPdf (web route judgments.pdf.download) — identical validation, permissions and notifications.",
  *     operationId="webJudgmentsPdfDownloadGet",
  *     tags={"V1 Judgments"},
+ *
  *     @OA\Parameter(name="judgment", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=404, description="Not found / belongs to another organization"),
  *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
@@ -1393,6 +1828,7 @@ namespace App\Swagger;
  *     description="Runs the web action ArticleController@index (web route articles.index) — identical validation, permissions and notifications.",
  *     operationId="webArticlesIndexGet",
  *     tags={"V1 Articles"},
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=404, description="Not found / belongs to another organization"),
  *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
@@ -1404,7 +1840,9 @@ namespace App\Swagger;
  *     description="Runs the web action ArticleController@show (web route articles.show) — identical validation, permissions and notifications.",
  *     operationId="webArticlesShowGet",
  *     tags={"V1 Articles"},
+ *
  *     @OA\Parameter(name="article", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=404, description="Not found / belongs to another organization"),
  *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
@@ -1417,7 +1855,9 @@ namespace App\Swagger;
  *     operationId="webArticlesCommentsStorePost",
  *     tags={"V1 Articles"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="article", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1432,7 +1872,9 @@ namespace App\Swagger;
  *     operationId="webArticlesLikePost",
  *     tags={"V1 Articles"},
  *     security={{"sanctum": {}}},
+ *
  *     @OA\Parameter(name="article", in="path", required=true, @OA\Schema(type="string")),
+ *
  *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
  *     @OA\Response(response=401, description="Unauthenticated"),
  *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
@@ -1440,6 +1882,4 @@ namespace App\Swagger;
  *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
  * )
  */
-class WebBridgeControllerDocs
-{
-}
+class WebBridgeControllerDocs {}

@@ -18,6 +18,8 @@ use App\Models\Message;
 use App\Models\Payment;
 use App\Models\Task;
 use App\Services\Access\OrganizationAccess;
+use App\Services\LegalTools\ToolRegistry;
+use App\Services\LegalTools\UsageTracker;
 use App\Support\ActivityPresenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -97,6 +99,14 @@ class DashboardController extends Controller
                     ->orWhere(fn ($w) => $w->where('subject_type', (new Hearing)->getMorphClass())->whereIn('subject_id', $hearings()->select('hearings.id'))))
                 ->latest('id')->limit(8)->get()
                 ->map(fn ($a) => ActivityPresenter::present($a))),
+            // Legal Tools widget: the member's most used calculators (popular ones until they have used any).
+            'legalTools' => $can('legal_tools.use') ? Inertia::defer(function () use ($user) {
+                $tools = collect(app(ToolRegistry::class)->summaries())->keyBy('key');
+                $keys = collect(app(UsageTracker::class)->frequent($user, 'tool', 4));
+
+                return $keys->merge(ToolRegistry::POPULAR)->unique()->map(fn ($k) => $tools->get($k))->filter()->take(4)->values()
+                    ->map(fn ($tool) => ['key' => $tool['key'], 'name' => $tool['name'], 'icon' => $tool['icon']]);
+            }) : null,
             'profile' => $lawyerProfile ? [
                 'verification_status' => $lawyerProfile->verification_status->value,
                 'verification_label' => $lawyerProfile->verification_status->label(),

@@ -57,6 +57,40 @@ export async function openFile(path: string, fileName: string, query?: Q): Promi
   }
 }
 
+/**
+ * POSTs to an API route that answers with a file (e.g. a Legal Tools PDF of an unsaved calculation,
+ * built from the inputs sent) and opens the share sheet (print, save, send).
+ */
+export async function postFile(path: string, body: unknown, fileName: string): Promise<void> {
+  const token = getAuthToken();
+  const res = await fetch(apiUrl(`/v1${path}`), {
+    method: 'POST',
+    headers: { Accept: 'application/pdf, application/json', 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let payload: { message?: string; errors?: Record<string, string[]> } = {};
+    try {
+      payload = await res.json();
+    } catch {
+      // not JSON
+    }
+    throw new ApiError(payload.message || `Download failed (${res.status}).`, res.status, 'HTTP_ERROR', payload.errors ? { errors: payload.errors } : undefined);
+  }
+  const blob = await res.blob();
+  const base64 = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+  const target = `${FileSystem.cacheDirectory}${fileName.replace(/[^\w.\-]+/g, '_')}`;
+  await FileSystem.writeAsStringAsync(target, base64, { encoding: FileSystem.EncodingType.Base64 });
+  if (await Sharing.isAvailableAsync()) {
+    await Sharing.shareAsync(target, { mimeType: 'application/pdf', dialogTitle: fileName });
+  }
+}
+
 /** RFC4122-ish id for idempotent requests (payments). */
 export function uuid(): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {

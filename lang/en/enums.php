@@ -127,6 +127,12 @@ return [
         'receipt' => 'Receipt',
         'other' => 'Other',
     ],
+    'legal_content_status' => [
+        'draft' => 'Draft',
+        'under_review' => 'Under review',
+        'published' => 'Published',
+        'archived' => 'Archived',
+    ],
     'draft_status' => [
         'draft' => 'Draft',
         'in_review' => 'In review',

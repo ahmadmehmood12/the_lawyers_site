@@ -88,6 +88,20 @@ export function WorkspaceHomeScreen({ onOpenTab }: { onOpenTab: (tab: 'cases' | 
           {q.loading ? <SkeletonCard /> : !d?.todayHearings.length ? <EmptyState icon="sun" title="No hearings today" /> : d.todayHearings.map((h) => <HearingRow key={h.id} h={h} onPress={() => h.case && nav.navigate('CaseDetail', { id: h.case.id })} />)}
         </View>
 
+        {user?.organization?.permissions?.includes('legal_tools.use') ? (
+          <View style={{ gap: spacing.md }}>
+            <SectionHeader title="Legal tools" actionLabel="All tools" onAction={() => nav.navigate('LegalTools')} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              {([['git-branch', 'Inheritance', () => nav.navigate('LegalTool', { key: 'inheritance' })], ['file-text', 'Court fee', () => nav.navigate('LegalTool', { key: 'court-fee' })], ['clock', 'Limitation', () => nav.navigate('LegalTool', { key: 'limitation' })], ['book', 'Dictionary', () => nav.navigate('LegalDictionary')]] as const).map(([icon, label, go]) => (
+                <Pressable key={label} onPress={go} style={{ width: '48%', flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+                  <Feather name={icon} size={16} color={c.primary} />
+                  <Txt variant="label">{label}</Txt>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
         {d?.upcoming.length ? (
           <View style={{ gap: spacing.md }}>
             <SectionHeader title="Next 14 days" />

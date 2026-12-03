@@ -45,6 +45,16 @@ export type RootStackParamList = {
   PdfViewer: { path: string; title: string; query?: Record<string, string | number>; shareable?: boolean };
   Articles: undefined;
   ArticleDetail: { slug: string };
+  LegalTools: undefined;
+  LegalTool: { key: string; name?: string; calculationId?: number };
+  LegalCalculations: { tool?: string } | undefined;
+  LegalCalculation: { id: number };
+  LegalDictionary: undefined;
+  LegalTerm: { slug: string };
+  LegalLibrary: undefined;
+  LegalAct: { slug: string };
+  LegalSection: { act: string; id: number };
+  LegalGuide: { slug: string };
   Login: undefined;
   Register: { googleToken?: string; name?: string; email?: string } | undefined;
   ForgotPassword: undefined;

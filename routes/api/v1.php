@@ -19,6 +19,9 @@ use App\Http\Controllers\Workspace\DraftController;
 use App\Http\Controllers\Workspace\HearingController;
 use App\Http\Controllers\Workspace\InvoiceController;
 use App\Http\Controllers\Workspace\LawyerProfileController;
+use App\Http\Controllers\Workspace\LegalTools\LegalLibraryController;
+use App\Http\Controllers\Workspace\LegalTools\LegalToolController;
+use App\Http\Controllers\Workspace\LegalTools\SavedCalculationController;
 use App\Http\Controllers\Workspace\TaskController;
 use App\Http\Controllers\Workspace\VerificationController;
 use Illuminate\Support\Facades\Route;
@@ -194,6 +197,26 @@ Route::middleware(['auth:sanctum', 'api.active', 'verified', 'account:lawyer,sta
     Route::post('ai/run', [AiController::class, 'run'])->middleware('throttle:20,1,v1-ai-run')->name('ai.run');
     // Analytics (same plan gate and numbers as the web page)
     Route::get('analytics', AnalyticsController::class)->name('analytics.index');
+    // Legal Tools & Resources (docs/Modules/Legal-Tools.md): calculators, saved calculations, dictionary, statute library, guides.
+    Route::prefix('legal-tools')->name('legal-tools.')->group(function () {
+        Route::get('/', [LegalToolController::class, 'index'])->name('index');
+        Route::get('calculations', [SavedCalculationController::class, 'index'])->name('calculations.index');
+        Route::post('calculations', [SavedCalculationController::class, 'store'])->middleware('throttle:30,1,v1-legal-tools-calculations-store')->name('calculations.store');
+        Route::get('calculations/{calculation}', [SavedCalculationController::class, 'show'])->name('calculations.show');
+        Route::put('calculations/{calculation}', [SavedCalculationController::class, 'update'])->middleware('throttle:30,1,v1-legal-tools-calculations-update')->name('calculations.update');
+        Route::post('calculations/{calculation}/duplicate', [SavedCalculationController::class, 'duplicate'])->middleware('throttle:30,1,v1-legal-tools-calculations-duplicate')->name('calculations.duplicate');
+        Route::delete('calculations/{calculation}', [SavedCalculationController::class, 'destroy'])->name('calculations.destroy');
+        Route::get('calculations/{calculation}/pdf', [SavedCalculationController::class, 'pdf'])->middleware('throttle:20,1,v1-legal-tools-calculations-pdf')->name('calculations.pdf');
+        Route::get('dictionary', [LegalLibraryController::class, 'dictionary'])->name('dictionary');
+        Route::get('dictionary/{term}', [LegalLibraryController::class, 'term'])->name('terms.show');
+        Route::get('library', [LegalLibraryController::class, 'library'])->name('library');
+        Route::get('library/{act}', [LegalLibraryController::class, 'act'])->name('acts.show');
+        Route::get('library/{act}/sections/{section}', [LegalLibraryController::class, 'section'])->name('sections.show');
+        Route::get('guides/{guide}', [LegalLibraryController::class, 'guide'])->name('guides.show');
+        Route::get('{tool}', [LegalToolController::class, 'show'])->where('tool', '[a-z0-9-]+')->name('show');
+        Route::post('{tool}/calculate', [LegalToolController::class, 'calculate'])->where('tool', '[a-z0-9-]+')->middleware('throttle:60,1,v1-legal-tools-calculate')->name('calculate');
+        Route::post('{tool}/pdf', [LegalToolController::class, 'pdf'])->where('tool', '[a-z0-9-]+')->middleware('throttle:20,1,v1-legal-tools-pdf')->name('pdf');
+    });
 });
 
 // Advocate's own public profile + verification (web /profile, account type lawyer only).

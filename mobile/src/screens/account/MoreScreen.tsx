@@ -35,6 +35,7 @@ export function MoreScreen() {
         { icon: 'edit-3', label: 'Drafting', to: 'Drafts', show: can('drafts.manage') || can('drafts.view') },
         { icon: 'file-text', label: 'Invoices', to: 'WorkspaceInvoices', show: can('finance.view') },
         { icon: 'zap', label: 'AI assistant', to: 'Ai', show: can('ai.use') },
+        { icon: 'tool', label: 'Legal Tools', to: 'LegalTools', show: can('legal_tools.use') },
         { icon: 'book', label: 'Judgments', to: 'Judgments' },
         { icon: 'book-open', label: 'Articles', to: 'Articles' },
         { icon: 'briefcase', label: 'Team', to: 'Team', show: user.organization?.type === 'firm' },

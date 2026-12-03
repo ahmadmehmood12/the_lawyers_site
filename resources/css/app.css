@@ -263,6 +263,20 @@ html[data-site-theme='white-green'] {
     body {
         background: #fff !important;
     }
+    /* Legal Tools: printing a result prints only the result (body.print-isolate is set while printing). */
+    body.print-isolate * {
+        visibility: hidden;
+    }
+    body.print-isolate .print-target,
+    body.print-isolate .print-target * {
+        visibility: visible;
+    }
+    body.print-isolate .print-target {
+        position: absolute;
+        inset-inline-start: 0;
+        top: 0;
+        width: 100%;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

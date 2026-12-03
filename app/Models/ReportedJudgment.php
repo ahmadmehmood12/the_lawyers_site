@@ -17,7 +17,7 @@ class ReportedJudgment extends Model
 {
     /** @var array<string, array{name: string, short: string, province: string}> */
     /** Courts whose scrapers record Division / Single bench (the D.B. / S.B. badge). */
-    public const BENCH_COURTS = ['shc', 'ihc', 'bhc'];
+    public const BENCH_COURTS = ['shc', 'ihc', 'bhc', 'fcc', 'fsc'];
 
     public const COURTS = [
         'scp' => ['name' => 'Supreme Court of Pakistan', 'short' => 'SCP', 'province' => 'Pakistan'],

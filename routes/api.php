@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AppConfigController;
 use App\Http\Controllers\Api\JudgmentImportController;
+use App\Http\Controllers\Api\JudgmentIncompleteController;
 use App\Http\Controllers\Api\JudgmentNeedsTextController;
 use App\Http\Controllers\Api\JudgmentPdfController;
 use App\Http\Controllers\Api\JudgmentTextController;
@@ -41,6 +42,11 @@ Route::post('judgments/text', JudgmentTextController::class)
 Route::get('judgments/needs-text', JudgmentNeedsTextController::class)
     ->middleware([EnsureJudgmentImportToken::class, 'throttle:60,1,judgments-needs-text'])
     ->name('api.judgments.needs-text');
+
+// Judgments still missing the PDF link, the stored file or the text: every scraper run fills them in.
+Route::get('judgments/incomplete', JudgmentIncompleteController::class)
+    ->middleware([EnsureJudgmentImportToken::class, 'throttle:60,1,judgments-incomplete'])
+    ->name('api.judgments.incomplete');
 
 // The scrapers upload the downloaded PDF file so the site can store and serve it itself.
 Route::post('judgments/pdf', JudgmentPdfController::class)

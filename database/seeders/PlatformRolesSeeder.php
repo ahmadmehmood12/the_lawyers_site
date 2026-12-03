@@ -25,6 +25,7 @@ class PlatformRolesSeeder extends Seeder
         'billing.view', 'billing.manage',
         'settings.manage', 'audit.view', 'reports.view', 'exports.run',
         'analytics.platform',
+        'legal_content.manage', 'legal_content.publish',
     ];
 
     public function run(): void
@@ -39,7 +40,7 @@ class PlatformRolesSeeder extends Seeder
             PlatformRole::SuperAdmin->value => self::PERMISSIONS,
             PlatformRole::Admin->value => array_values(array_diff(self::PERMISSIONS, ['roles.manage'])),
             PlatformRole::VerificationOfficer->value => ['verification.review', 'verification.decide', 'users.view', 'organizations.view'],
-            PlatformRole::Support->value => ['users.view', 'organizations.view', 'support.manage', 'content.moderate'],
+            PlatformRole::Support->value => ['users.view', 'organizations.view', 'support.manage', 'content.moderate', 'legal_content.manage'],
             PlatformRole::FinanceAdmin->value => ['billing.view', 'billing.manage', 'organizations.view', 'reports.view', 'exports.run'],
         ];
 

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { ActivityItem, type ActivityEntry } from '@/Components/domain/ActivityItem';
 import { HearingCard } from '@/Components/domain/HearingCard';
+import { ToolIcon } from '@/Components/legal-tools/ToolIcon';
 import { Alert, BarList, Card, CardBody, CardHeader, EmptyState, LinkButton, PageHeader, Skeleton, Stat, StatusBadge } from '@/Components/ui';
 import { type CourtHoliday, CourtHolidaysCard } from '@/Components/domain/CourtHolidays';
 import AppLayout from '@/Layouts/AppLayout';
@@ -32,7 +33,7 @@ type IndexRow = { label: string; fact: string; href: string; icon: LucideIcon; s
  * Workspace home. The signature object is today's cause list; everything else
  * is one click from the practice index (every module the member may use).
  */
-export default function Dashboard({ stats, todayHearings, upcoming, tasks, breakdown, activity, index, profile, can, courtHolidays }: Props & { courtHolidays: CourtHoliday[] }) {
+export default function Dashboard({ stats, todayHearings, upcoming, tasks, breakdown, activity, index, profile, can, courtHolidays, legalTools }: Props & { courtHolidays: CourtHoliday[]; legalTools?: { key: string; name: string; icon: string }[] | null }) {
     const t = useT();
     const { locale } = useLocale();
     const { auth } = usePage<SharedProps>().props;
@@ -161,6 +162,23 @@ export default function Dashboard({ stats, todayHearings, upcoming, tasks, break
                             ))}
                         </ul>
                     </Card>
+                    {legalTools !== null && (
+                        <Card>
+                            <CardHeader title={t('Legal tools')} description={t('Your most used calculators')} actions={<LinkButton href={route('legal-tools.index')} variant="ghost" size="sm">{t('All')}</LinkButton>} />
+                            {!legalTools ? <CardBody>{loading}</CardBody> : (
+                                <ul className="grid grid-cols-2 gap-2 p-3">
+                                    {legalTools.map((tool) => (
+                                        <li key={tool.key}>
+                                            <Link href={route('legal-tools.show', tool.key)} className="flex h-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium ring-1 ring-navy-100 hover:bg-navy-50/70 dark:ring-navy-800 dark:hover:bg-navy-800/50">
+                                                <ToolIcon name={tool.icon} className="size-4 shrink-0 text-gold-600" />
+                                                <span className="line-clamp-2">{tool.name}</span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </Card>
+                    )}
                     <Card>
                         <CardHeader title={t('My tasks')} actions={<LinkButton href={route('tasks.index')} variant="ghost" size="sm">{t('All')}</LinkButton>} />
                         <CardBody>

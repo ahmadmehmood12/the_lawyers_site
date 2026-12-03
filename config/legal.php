@@ -22,6 +22,7 @@ return [
         'finance.view', 'finance.invoice', 'finance.record_payment', 'finance.refund', 'finance.export',
         'appointments.manage', 'messages.client',
         'team.manage', 'organization.settings', 'analytics.view', 'ai.use', 'activity.view_all',
+        'legal_tools.use',
     ],
 
     'org_roles' => [
@@ -33,7 +34,7 @@ return [
             'diary.view_all', 'tasks.manage', 'expenses.manage',
             'documents.view', 'documents.upload', 'documents.share', 'documents.delete', 'documents.view_confidential',
             'drafts.manage', 'drafts.approve', 'finance.view', 'finance.invoice', 'finance.record_payment',
-            'appointments.manage', 'messages.client', 'analytics.view', 'ai.use', 'activity.view_all',
+            'appointments.manage', 'messages.client', 'analytics.view', 'ai.use', 'activity.view_all', 'legal_tools.use',
         ],
         'associate_advocate' => [
             'cases.view_assigned', 'cases.create', 'cases.update',
@@ -41,27 +42,27 @@ return [
             'hearings.view', 'hearings.manage', 'hearings.record_outcome',
             'tasks.manage', 'expenses.manage',
             'documents.view', 'documents.upload', 'documents.share', 'documents.view_confidential',
-            'drafts.manage', 'appointments.manage', 'messages.client', 'ai.use',
+            'drafts.manage', 'appointments.manage', 'messages.client', 'ai.use', 'legal_tools.use',
         ],
         'junior_advocate' => [
             'cases.view_assigned', 'cases.update', 'clients.view',
             'hearings.view', 'hearings.manage', 'hearings.record_outcome',
-            'tasks.manage', 'documents.view', 'documents.upload', 'drafts.manage', 'ai.use',
+            'tasks.manage', 'documents.view', 'documents.upload', 'drafts.manage', 'ai.use', 'legal_tools.use',
         ],
         'legal_assistant' => [
             'cases.view_assigned', 'clients.view', 'hearings.view', 'tasks.manage',
-            'documents.view', 'documents.upload', 'drafts.manage',
+            'documents.view', 'documents.upload', 'drafts.manage', 'legal_tools.use',
         ],
         'clerk' => [
             'cases.view_all', 'clients.view', 'hearings.view', 'hearings.manage', 'hearings.record_outcome',
-            'diary.view_all', 'tasks.manage', 'documents.view', 'documents.upload',
+            'diary.view_all', 'tasks.manage', 'documents.view', 'documents.upload', 'legal_tools.use',
         ],
         'receptionist' => [
             'clients.view', 'clients.create', 'hearings.view', 'diary.view_all', 'appointments.manage',
         ],
         'accountant' => [
             'cases.view_all', 'clients.view', 'expenses.manage',
-            'finance.view', 'finance.invoice', 'finance.record_payment', 'finance.refund', 'finance.export',
+            'finance.view', 'finance.invoice', 'finance.record_payment', 'finance.refund', 'finance.export', 'legal_tools.use',
         ],
     ],
 

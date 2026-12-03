@@ -127,6 +127,12 @@ return [
         'receipt' => 'رسید',
         'other' => 'دیگر',
     ],
+    'legal_content_status' => [
+        'draft' => 'مسودہ',
+        'under_review' => 'زیرِ جائزہ',
+        'published' => 'شائع شدہ',
+        'archived' => 'محفوظ شدہ (آرکائیو)',
+    ],
     'draft_status' => [
         'draft' => 'مسودہ',
         'in_review' => 'زیرِ جائزہ',
