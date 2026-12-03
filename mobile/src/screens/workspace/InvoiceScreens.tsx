@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { errorMessage, openFile, uuid, webPage, webPost, type LaravelPage, type Option } from '@/api';
-import { Alert, Badge, Button, Card, Chip, DateField, EmptyState, ErrorState, FormScreen, Input, KeyValue, Loading, Picker, ReasonSheet, Screen, SectionHeader, SkeletonCard, Txt, useForm } from '@/components';
+import { Alert, Badge, Button, Card, Chip, DateField, EmptyState, ErrorState, FormScreen, Input, KeyValue, Loading, Picker, ReasonSheet, Screen, SectionHeader, SkeletonCard, todayIso, Txt, useForm } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { useQuery } from '@/hooks/useQuery';
 import { formatPkrExact } from '@/lib/format';
@@ -66,7 +66,7 @@ export function InvoiceDetailScreen() {
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const [paying, setPaying] = useState(false);
   const [voiding, setVoiding] = useState(false);
-  const pay = useForm<Record<string, any>>({ amount: '', method: 'cash', paid_on: new Date().toISOString().slice(0, 10), reference: '', idempotency_key: uuid() });
+  const pay = useForm<Record<string, any>>({ amount: '', method: 'cash', paid_on: todayIso(), reference: '', idempotency_key: uuid() });
 
   if (q.loading) return <Loading />;
   if (q.error || !q.data) return <Screen><ErrorState message={q.error ?? undefined} onRetry={q.reload} /></Screen>;
@@ -106,7 +106,7 @@ export function InvoiceDetailScreen() {
           {pay.message ? <Alert tone={pay.message.tone} message={pay.message.text} /> : null}
           <Input label="Amount (PKR) *" value={pay.values.amount} onChangeText={(t) => pay.set('amount', t)} keyboardType="decimal-pad" error={pay.errors.amount} />
           <Picker label="Method" required value={pay.values.method} options={q.data.methods ?? []} onChange={(x) => pay.set('method', x)} error={pay.errors.method} />
-          <DateField label="Paid on" required value={pay.values.paid_on} onChange={(t) => pay.set('paid_on', t)} error={pay.errors.paid_on} quick={false} />
+          <DateField label="Paid on" required value={pay.values.paid_on} onChange={(t) => pay.set('paid_on', t)} error={pay.errors.paid_on} quick={false} max={todayIso()} />
           <Input label="Reference (cheque / transaction no.)" value={pay.values.reference} onChangeText={(t) => pay.set('reference', t)} error={pay.errors.reference} />
           <Button title="Save payment" full loading={pay.busy} onPress={() => void pay.submit((v) => webPost(`/workspace/invoices/${i.id}/payments`, v), (r) => { setPaying(false); setNotice({ tone: 'success', text: r.message }); void q.refresh(); })} />
         </Card>
@@ -137,7 +137,7 @@ export function InvoiceFormScreen() {
   const nav = useAppNavigation();
   const { spacing } = useTheme();
   const q = useQuery(() => webPage<{ options: { clients: Option<number>[]; cases: Option<number>[] } }>('/workspace/invoices/create'));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const f = useForm<Record<string, any>>({ client_id: null, legal_case_id: null, issue_date: today, due_date: '', discount: '0', tax_rate: '0', notes: '', items: [{ type: 'fee', description: 'Professional fee', quantity: '1', unit_price: '' }] as Item[] });
   if (q.loading) return <Loading />;
   if (q.error || !q.data) return <Screen><ErrorState message={q.error ?? undefined} onRetry={q.reload} /></Screen>;
@@ -152,7 +152,7 @@ export function InvoiceFormScreen() {
       <Picker label="Client" required value={v.client_id} options={q.data.options.clients} onChange={(x) => f.set('client_id', x)} error={f.errors.client_id} />
       <Picker label="Case" value={v.legal_case_id} options={q.data.options.cases} onChange={(x) => f.set('legal_case_id', x)} error={f.errors.legal_case_id} />
       <DateField label="Issue date" required value={v.issue_date} onChange={(t) => f.set('issue_date', t)} error={f.errors.issue_date} quick={false} />
-      <DateField label="Due date" value={v.due_date} onChange={(t) => f.set('due_date', t)} error={f.errors.due_date} />
+      <DateField label="Due date" value={v.due_date} onChange={(t) => f.set('due_date', t)} error={f.errors.due_date} min={v.issue_date || undefined} />
       <SectionHeader title="Items" actionLabel="Add item" onAction={() => f.set('items', [...items, { type: 'fee', description: '', quantity: '1', unit_price: '' }])} />
       {items.map((it, n) => (
         <Card key={n} style={{ gap: spacing.sm }}>

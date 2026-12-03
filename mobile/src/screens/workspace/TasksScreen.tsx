@@ -10,7 +10,7 @@ import { statusTone } from '@/lib/status';
 import type { RootStackParamList } from '@/navigation/types';
 import { useTheme } from '@/theme';
 
-export type TaskItem = { id: number; title: string; description: string | null; due_date: string | null; overdue: boolean; priority: string; priority_label: string; status: string; status_label: string; assignee: string | null; assigned_to: number | null; case: { id: number; title: string; reference: string } | null; legal_case_id: number | null };
+export type TaskItem = { id: number; title: string; description: string | null; due_date: string | null; overdue: boolean; priority: string; priority_label: string; status: string; status_label: string; assignee: string | null; assigned_to: number | null; reporter?: string | null; reporter_id?: number | null; case: { id: number; title: string; reference: string } | null; legal_case_id: number | null };
 export type TaskOptions = { members: Option<number>[]; priorities: Option[]; statuses: Option[]; cases: Option<number>[] };
 
 /** Tasks (web Tasks page): filter by status, tick done, add / edit — TaskController actions. */
@@ -76,8 +76,8 @@ export function TaskSheet({ task, options, caseId, onClose, onSaved }: { task: T
   useEffect(() => {
     if (task) {
       f.setValues(task === 'new'
-        ? { title: '', description: '', legal_case_id: caseId ?? null, assigned_to: null, due_date: '', priority: 'normal', status: 'open' }
-        : { title: task.title, description: task.description ?? '', legal_case_id: task.legal_case_id, assigned_to: task.assigned_to, due_date: task.due_date ?? '', priority: task.priority, status: task.status });
+        ? { title: '', description: '', legal_case_id: caseId ?? null, assigned_to: null, reporter_id: null, due_date: '', priority: 'normal', status: 'open' }
+        : { title: task.title, description: task.description ?? '', legal_case_id: task.legal_case_id, assigned_to: task.assigned_to, reporter_id: task.reporter_id ?? null, due_date: task.due_date ?? '', priority: task.priority, status: task.status });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task]);
@@ -94,8 +94,9 @@ export function TaskSheet({ task, options, caseId, onClose, onSaved }: { task: T
           {f.message ? <Alert tone={f.message.tone} message={f.message.text} /> : null}
           <Input label="Title *" value={v.title ?? ''} onChangeText={(t) => f.set('title', t)} error={e.title} />
           <Input label="Details" value={v.description ?? ''} onChangeText={(t) => f.set('description', t)} error={e.description} multiline style={{ minHeight: 70, textAlignVertical: 'top' }} />
-          <Picker label="Case" value={v.legal_case_id} options={options.cases} onChange={(x) => f.set('legal_case_id', x)} error={e.legal_case_id} />
-          <Picker label="Assign to" value={v.assigned_to} options={options.members} onChange={(x) => f.set('assigned_to', x)} error={e.assigned_to} />
+          {caseId ? null : <Picker label="Case" value={v.legal_case_id} options={options.cases} onChange={(x) => f.set('legal_case_id', x)} error={e.legal_case_id} placeholder="Not linked" />}
+          <Picker label="Assign to" value={v.assigned_to} options={options.members} onChange={(x) => f.set('assigned_to', x)} error={e.assigned_to} placeholder="Unassigned" />
+          <Picker label="Reporter" value={v.reporter_id} options={options.members} onChange={(x) => f.set('reporter_id', x)} error={e.reporter_id} placeholder="You (if left empty)" />
           <DateField label="Due date" value={v.due_date} onChange={(t) => f.set('due_date', t)} error={e.due_date} />
           <Picker label="Priority" required value={v.priority} options={options.priorities} onChange={(x) => f.set('priority', x)} error={e.priority} />
           <Picker label="Status" required value={v.status} options={options.statuses} onChange={(x) => f.set('status', x)} error={e.status} />

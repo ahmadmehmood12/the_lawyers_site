@@ -1,9 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { authApi, errorMessage, fieldErrors, type Option } from '@/api';
-import { Alert, Button, Chip, Input, SegmentedControl, Txt } from '@/components';
+import { Alert, Button, Input, Picker, SegmentedControl, Txt } from '@/components';
 import { useAuth } from '@/context/AuthContext';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useAuthNavigation, type AuthStackParamList } from '@/navigation/types';
@@ -71,13 +71,7 @@ export function RegisterScreen() {
       {professional ? (
         <>
           <Input label="CNIC" icon="credit-card" {...field('cnic')} keyboardType="number-pad" placeholder="35202-1234567-1" />
-          <View style={{ gap: spacing.sm }}>
-            <Txt variant="label">Bar Council</Txt>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
-              {barCouncils.map((b) => <Chip key={b.value} label={b.label} selected={barCouncil === b.value} onPress={() => setBarCouncil(b.value)} />)}
-            </ScrollView>
-            {errors.bar_council_id ? <Txt variant="caption" tone="danger">{errors.bar_council_id}</Txt> : null}
-          </View>
+          <Picker label="Bar Council" required value={barCouncil} options={barCouncils} onChange={setBarCouncil} error={errors.bar_council_id} placeholder="Select your Bar Council" />
           <Input label="Enrollment / licence number" icon="award" {...field('enrollment_number')} />
           {kind === 'lawyer' ? <Input label="Firm invite code (optional)" icon="users" {...field('firm_invite_code')} autoCapitalize="characters" /> : null}
         </>

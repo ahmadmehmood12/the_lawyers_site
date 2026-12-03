@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { errorMessage, openFile, webPage } from '@/api';
-import { Alert, Badge, Button, Card, Chip, EmptyState, ErrorState, Input, KeyValue, Loading, Picker, Screen, SectionHeader, SkeletonCard, Txt } from '@/components';
+import { Alert, Badge, Button, Card, Chip, DateField, EmptyState, ErrorState, Input, KeyValue, Loading, Picker, Screen, SectionHeader, SkeletonCard, Txt } from '@/components';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useQuery } from '@/hooks/useQuery';
 import { useAppNavigation, type RootStackParamList } from '@/navigation/types';
@@ -62,12 +62,12 @@ export function JudgmentsScreen() {
             <Input label="Case number" placeholder="e.g. 21229/26 or Civil Revision" value={extra.case} onChangeText={(v) => setX('case', v)} />
             <Input label="Title" placeholder="Party names, e.g. Muhammad Irfan" value={extra.title} onChangeText={(v) => setX('title', v)} />
             <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-              <View style={{ flex: 1 }}><Input label="Decided from" placeholder="YYYY-MM-DD" value={extra.decided_from} onChangeText={(v) => setX('decided_from', v)} maxLength={10} /></View>
-              <View style={{ flex: 1 }}><Input label="Decided to" placeholder="YYYY-MM-DD" value={extra.decided_to} onChangeText={(v) => setX('decided_to', v)} maxLength={10} /></View>
+              <View style={{ flex: 1 }}><DateField label="Decided from" placeholder="Any" quick={false} value={extra.decided_from} max={extra.decided_to || undefined} onChange={(v) => setX('decided_from', v)} /></View>
+              <View style={{ flex: 1 }}><DateField label="Decided to" placeholder="Any" quick={false} value={extra.decided_to} min={extra.decided_from || undefined} onChange={(v) => setX('decided_to', v)} /></View>
             </View>
             <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-              <View style={{ flex: 1 }}><Input label="Uploaded from" placeholder="YYYY-MM-DD" value={extra.uploaded_from} onChangeText={(v) => setX('uploaded_from', v)} maxLength={10} /></View>
-              <View style={{ flex: 1 }}><Input label="Uploaded to" placeholder="YYYY-MM-DD" value={extra.uploaded_to} onChangeText={(v) => setX('uploaded_to', v)} maxLength={10} /></View>
+              <View style={{ flex: 1 }}><DateField label="Uploaded from" placeholder="Any" quick={false} value={extra.uploaded_from} max={extra.uploaded_to || undefined} onChange={(v) => setX('uploaded_from', v)} /></View>
+              <View style={{ flex: 1 }}><DateField label="Uploaded to" placeholder="Any" quick={false} value={extra.uploaded_to} min={extra.uploaded_from || undefined} onChange={(v) => setX('uploaded_to', v)} /></View>
             </View>
             {activeExtra ? <Button title="Clear these filters" variant="ghost" size="sm" onPress={() => setExtra({ year: '', case: '', title: '', decided_from: '', decided_to: '', uploaded_from: '', uploaded_to: '' })} /> : null}
           </View>

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { errorMessage, formData, webDelete, webPage, webPost, webPut, type Option } from '@/api';
-import { Alert, Avatar, Badge, Button, Card, Chip, DateField, EmptyState, ErrorState, FormScreen, Input, Loading, Picker, Screen, SectionHeader, SwitchRow, Txt, useForm } from '@/components';
+import { Alert, Avatar, Badge, Button, Card, Chip, DateField, EmptyState, ErrorState, FormScreen, Input, Loading, Picker, Screen, SectionHeader, SwitchRow, Txt, todayIso, useForm, YearField } from '@/components';
 import { useQuery } from '@/hooks/useQuery';
 import { statusTone } from '@/lib/status';
 import { useAppNavigation } from '@/navigation/types';
@@ -52,6 +52,7 @@ export function ProfileEditorScreen() {
   const list = (k: 'educations' | 'experiences' | 'credentials') => (v[k] ?? []) as Record<string, any>[];
   const setRow = (k: 'educations' | 'experiences' | 'credentials', i: number, patch: Record<string, any>) => set(k, list(k).map((r, n) => (n === i ? { ...r, ...patch } : r)));
   const num = (x: string) => (x === '' ? null : Number(x.replace(/\D/g, '')));
+  const today = todayIso();
 
   const pickPhoto = async () => {
     const res = await DocumentPicker.getDocumentAsync({ type: ['image/jpeg', 'image/png', 'image/webp'], copyToCacheDirectory: true });
@@ -90,8 +91,8 @@ export function ProfileEditorScreen() {
           <Picker label="Bar Council" required value={v.bar_council_id} options={o.barCouncils} onChange={(x) => set('bar_council_id', x)} error={e.bar_council_id} />
           <Input label="Enrollment / licence number *" value={v.enrollment_number ?? ''} onChangeText={(t) => set('enrollment_number', t)} error={e.enrollment_number} />
           <Picker label="Advocate category" required value={v.advocate_category} options={o.categories} onChange={(x) => set('advocate_category', x)} error={e.advocate_category} />
-          <DateField label="Enrollment date" value={v.enrollment_date} onChange={(t) => set('enrollment_date', t)} error={e.enrollment_date} quick={false} />
-          <Input label="Practising since (year) *" value={v.practice_since ? String(v.practice_since) : ''} onChangeText={(t) => set('practice_since', num(t))} error={e.practice_since} keyboardType="number-pad" maxLength={4} />
+          <DateField label="Enrollment date" value={v.enrollment_date} onChange={(t) => set('enrollment_date', t || null)} error={e.enrollment_date} quick={false} max={today} />
+          <YearField label="Practising since (year)" required value={v.practice_since} onChange={(x) => set('practice_since', x)} error={e.practice_since} />
         </>
       ) : step === 'qualifications' ? (
         <>
@@ -100,7 +101,7 @@ export function ProfileEditorScreen() {
             <Card key={`ed${i}`} style={{ gap: spacing.sm }}>
               <Input label="Degree *" value={r.degree} onChangeText={(t) => setRow('educations', i, { degree: t })} error={e[`educations.${i}.degree`]} placeholder="e.g. LLB (Hons)" />
               <Input label="Institution *" value={r.institution} onChangeText={(t) => setRow('educations', i, { institution: t })} error={e[`educations.${i}.institution`]} />
-              <Input label="Year" value={r.year ? String(r.year) : ''} onChangeText={(t) => setRow('educations', i, { year: num(t) })} error={e[`educations.${i}.year`]} keyboardType="number-pad" maxLength={4} />
+              <YearField label="Year" value={r.year} onChange={(x) => setRow('educations', i, { year: x })} error={e[`educations.${i}.year`]} />
               <Txt variant="label" tone="danger" onPress={() => set('educations', list('educations').filter((_, n) => n !== i))}>Remove</Txt>
             </Card>
           ))}
@@ -110,8 +111,8 @@ export function ProfileEditorScreen() {
               <Input label="Position *" value={r.position} onChangeText={(t) => setRow('experiences', i, { position: t })} error={e[`experiences.${i}.position`]} />
               <Input label="Organization *" value={r.organization} onChangeText={(t) => setRow('experiences', i, { organization: t })} error={e[`experiences.${i}.organization`]} />
               <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-                <View style={{ flex: 1 }}><Input label="From" value={r.start_year ? String(r.start_year) : ''} onChangeText={(t) => setRow('experiences', i, { start_year: num(t) })} error={e[`experiences.${i}.start_year`]} keyboardType="number-pad" maxLength={4} /></View>
-                <View style={{ flex: 1 }}><Input label="To" value={r.end_year ? String(r.end_year) : ''} onChangeText={(t) => setRow('experiences', i, { end_year: num(t) })} error={e[`experiences.${i}.end_year`]} keyboardType="number-pad" maxLength={4} editable={!r.is_current} /></View>
+                <View style={{ flex: 1 }}><YearField label="From" value={r.start_year} onChange={(x) => setRow('experiences', i, { start_year: x })} error={e[`experiences.${i}.start_year`]} /></View>
+                <View style={{ flex: 1 }}>{r.is_current ? <Input label="To" value="Present" editable={false} /> : <YearField label="To" value={r.end_year} min={r.start_year || 1950} onChange={(x) => setRow('experiences', i, { end_year: x })} error={e[`experiences.${i}.end_year`]} />}</View>
               </View>
               <SwitchRow label="I work here now" value={!!r.is_current} onChange={(x) => setRow('experiences', i, { is_current: x, end_year: x ? null : r.end_year })} />
               <Input label="Description" value={r.description ?? ''} onChangeText={(t) => setRow('experiences', i, { description: t })} multiline />
@@ -124,7 +125,7 @@ export function ProfileEditorScreen() {
               <Picker label="Type" required value={r.type} options={[{ value: 'publication', label: 'Publication' }, { value: 'certification', label: 'Certification' }, { value: 'award', label: 'Award' }]} onChange={(x) => setRow('credentials', i, { type: x })} />
               <Input label="Title *" value={r.title} onChangeText={(t) => setRow('credentials', i, { title: t })} error={e[`credentials.${i}.title`]} />
               <Input label="Issuer" value={r.issuer ?? ''} onChangeText={(t) => setRow('credentials', i, { issuer: t })} />
-              <Input label="Year" value={r.year ? String(r.year) : ''} onChangeText={(t) => setRow('credentials', i, { year: num(t) })} keyboardType="number-pad" maxLength={4} />
+              <YearField label="Year" value={r.year} onChange={(x) => setRow('credentials', i, { year: x })} error={e[`credentials.${i}.year`]} />
               <Input label="Link" value={r.url ?? ''} onChangeText={(t) => setRow('credentials', i, { url: t })} error={e[`credentials.${i}.url`]} autoCapitalize="none" />
               <Txt variant="label" tone="danger" onPress={() => set('credentials', list('credentials').filter((_, n) => n !== i))}>Remove</Txt>
             </Card>
@@ -140,9 +141,9 @@ export function ProfileEditorScreen() {
       ) : step === 'chamber' ? (
         <>
           <Picker label="Province" required value={v.province_id} options={o.provinces} onChange={(x) => f.setValues((s) => ({ ...s, province_id: x, district_id: null, tehsil_id: null, city_id: null }))} error={e.province_id} />
-          <Picker label="District" required value={v.district_id} options={o.districts.filter((d) => d.province_id === v.province_id)} onChange={(x) => f.setValues((s) => ({ ...s, district_id: x, tehsil_id: null, city_id: null }))} error={e.district_id} />
-          <Picker label="Tehsil" value={v.tehsil_id} options={o.tehsils.filter((t) => t.district_id === v.district_id)} onChange={(x) => set('tehsil_id', x)} error={e.tehsil_id} />
-          <Picker label="City" required value={v.city_id} options={o.cities.filter((ci) => ci.district_id === v.district_id)} onChange={(x) => set('city_id', x)} error={e.city_id} />
+          <Picker label="District" required value={v.district_id} options={o.districts.filter((d) => d.province_id === v.province_id)} onChange={(x) => f.setValues((s) => ({ ...s, district_id: x, tehsil_id: null, city_id: null }))} error={e.district_id} emptyText="Select a province first." />
+          <Picker label="Tehsil" value={v.tehsil_id} options={o.tehsils.filter((t) => t.district_id === v.district_id)} onChange={(x) => set('tehsil_id', x)} error={e.tehsil_id} emptyText={v.district_id ? 'No tehsils listed for this district.' : 'Select a district first.'} />
+          <Picker label="City" required value={v.city_id} options={o.cities.filter((ci) => ci.district_id === v.district_id)} onChange={(x) => set('city_id', x)} error={e.city_id} emptyText={v.district_id ? 'No cities listed for this district.' : 'Select a district first.'} />
           <Input label="Chamber address *" value={v.chamber_address ?? ''} onChangeText={(t) => set('chamber_address', t)} error={e.chamber_address} />
           <Input label="Public phone" value={v.public_phone ?? ''} onChangeText={(t) => set('public_phone', t)} error={e.public_phone} keyboardType="phone-pad" />
           <Input label="Public email" value={v.public_email ?? ''} onChangeText={(t) => set('public_email', t)} error={e.public_email} keyboardType="email-address" autoCapitalize="none" />

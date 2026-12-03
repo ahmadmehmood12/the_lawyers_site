@@ -41,3 +41,9 @@ No new dependencies.
 
 ## Checks
 `npm run typecheck` clean; `npx expo export --platform android` bundles (2026-11-24, again 2026-12-03 with Legal Tools). No automated test suite.
+
+## Form fixes (2026-12-03)
+- Dropdowns with ≤ 6 options opened empty (advocate category, task assignee / priority / status, client message language, tehsil / city): fixed in `Picker`.
+- Real pickers for every date (calendar), time and year field; no typed `YYYY-MM-DD` / `HH:MM` left (hearings, tasks, invoices, case, profile, judgment filters, availability).
+- Task: Reporter field (web TaskDialog). Case form: all web fields (judge by court, courtroom, jurisdiction, province/district/tehsil, FIR date, bail status, investigation notes, parties, case team + lead, fee, fee arrangement, strategy notes; share with client on by default). Hearing: judge list for the court, case court as default. Register: Bar Council dropdown.
+- Checks: `npm run typecheck`, `npx expo export --platform android`.

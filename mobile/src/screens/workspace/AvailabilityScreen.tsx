@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { errorMessage, fieldErrors, workspaceApi, type AvailabilitySlot } from '@/api';
-import { Alert, Button, Card, Chip, ErrorState, Input, Loading, Screen, Txt } from '@/components';
+import { Alert, Button, Card, Chip, ErrorState, Loading, Screen, TimeField, Txt } from '@/components';
 import { useQuery } from '@/hooks/useQuery';
 import { useTheme } from '@/theme';
 
@@ -44,7 +44,7 @@ export function AvailabilityScreen() {
 
   return (
     <Screen edges={[]} footer={<Button title="Save hours" full size="lg" loading={busy} onPress={() => void save()} />}>
-      <Txt tone="muted">Clients book 30-minute consultations inside these hours. Use 24-hour time (e.g. 09:00, 17:30).</Txt>
+      <Txt tone="muted">Clients book 30-minute consultations inside these hours.</Txt>
       {notice ? <View style={{ marginTop: spacing.md }}><Alert tone={notice.tone} message={notice.text} /></View> : null}
       <View style={{ gap: spacing.md, marginTop: spacing.lg }}>
         {DAYS.map((day, weekday) => {
@@ -59,11 +59,10 @@ export function AvailabilityScreen() {
               </View>
               {rows.length === 0 ? <Txt variant="caption" tone="faint" style={{ marginTop: 4 }}>Not available</Txt> : rows.map(({ s, i }) => (
                 <View key={i} style={{ marginTop: spacing.md, gap: spacing.sm }}>
-                  <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
-                    <View style={{ flex: 1 }}><Input value={s.starts_at} onChangeText={(v) => update(i, { starts_at: v })} placeholder="09:00" maxLength={5} /></View>
-                    <Txt tone="muted">to</Txt>
-                    <View style={{ flex: 1 }}><Input value={s.ends_at} onChangeText={(v) => update(i, { ends_at: v })} placeholder="17:00" maxLength={5} /></View>
-                    <Pressable hitSlop={8} onPress={() => setSlots((l) => l.filter((_, j) => j !== i))}><Feather name="trash-2" size={18} color={c.danger} /></Pressable>
+                  <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-end' }}>
+                    <View style={{ flex: 1 }}><TimeField label="From" required value={s.starts_at} onChange={(v) => update(i, { starts_at: v })} /></View>
+                    <View style={{ flex: 1 }}><TimeField label="To" required value={s.ends_at} onChange={(v) => update(i, { ends_at: v })} /></View>
+                    <Pressable hitSlop={8} style={{ paddingBottom: 14 }} onPress={() => setSlots((l) => l.filter((_, j) => j !== i))}><Feather name="trash-2" size={18} color={c.danger} /></Pressable>
                   </View>
                   <View style={{ flexDirection: 'row', gap: spacing.sm }}>
                     {MODES.map((m) => <Chip key={m.value} label={m.label} selected={s.mode === m.value} onPress={() => update(i, { mode: m.value })} />)}

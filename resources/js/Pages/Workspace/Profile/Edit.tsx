@@ -100,6 +100,9 @@ function Identity({ profile }: { profile: Profile }) {
     );
 }
 
+/** Years accepted by LawyerProfileController (practice_since between 1950 and this year), newest first. */
+const PRACTICE_YEARS = Array.from({ length: new Date().getFullYear() - 1949 }, (_, i) => { const year = String(new Date().getFullYear() - i); return { value: year, label: year }; });
+
 function Enrollment({ profile, options }: { profile: Profile; options: Options }) {
     const t = useT();
     const form = useForm({ bar_council_id: String(profile.bar_council_id ?? ''), enrollment_number: profile.enrollment_number ?? '', advocate_category: profile.advocate_category ?? '', enrollment_date: profile.enrollment_date ?? '', practice_since: String(profile.practice_since ?? '') });
@@ -110,7 +113,7 @@ function Enrollment({ profile, options }: { profile: Profile; options: Options }
                 <Input label={t('Enrollment / license number')} value={form.data.enrollment_number} onChange={(e) => form.setData('enrollment_number', e.target.value)} error={form.errors.enrollment_number} className="ltr-nums" required />
                 <Select label={t('Advocate category')} value={form.data.advocate_category} onChange={(e) => form.setData('advocate_category', e.target.value)} options={options.categories} placeholder={t('Select')} error={form.errors.advocate_category} required />
                 <Input label={t('Enrollment date')} type="date" value={form.data.enrollment_date} onChange={(e) => form.setData('enrollment_date', e.target.value)} error={form.errors.enrollment_date} />
-                <Input label={t('Practising since (year)')} type="number" min={1950} max={new Date().getFullYear()} value={form.data.practice_since} onChange={(e) => form.setData('practice_since', e.target.value)} error={form.errors.practice_since} required />
+                <Select label={t('Practising since (year)')} value={form.data.practice_since} onChange={(e) => form.setData('practice_since', e.target.value)} options={PRACTICE_YEARS} placeholder={t('Select year')} error={form.errors.practice_since} required />
             </div>
         </StepForm>
     );
