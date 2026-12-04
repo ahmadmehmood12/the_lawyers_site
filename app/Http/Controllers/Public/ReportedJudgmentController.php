@@ -198,7 +198,24 @@ class ReportedJudgmentController extends Controller
      */
     public static function textMatch(string $query): array
     {
-        $query = trim($query);
+        // Same search in any letter case or spacing = one cache entry (both searched columns are case-insensitive).
+        $query = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $query) ?? ''));
+
+        // Paging through results or changing another filter reuses the match instead of searching the text again.
+        // Judgments unpublished or deleted meanwhile are still dropped by the listing query; new imports show within the TTL.
+        return Cache::remember('judgment-search:'.sha1($query), now()->addMinutes(self::TextMatchCacheMinutes), fn (): array => self::searchText($query));
+    }
+
+    /** Minutes a full-text search result (matching ids, pages, keywords) is reused. */
+    private const TextMatchCacheMinutes = 10;
+
+    /**
+     * The uncached full-text search behind textMatch().
+     *
+     * @return array{ids: list<int>, pages: array<int, list<int>>, keywords: array<int, list<string>>, terms: array{phrases: list<string>, words: list<string>}}
+     */
+    private static function searchText(string $query): array
+    {
         $phrases = [];
         preg_match_all('/"([^"]+)"/', $query, $quoted);
         foreach ($quoted[1] as $phrase) {
