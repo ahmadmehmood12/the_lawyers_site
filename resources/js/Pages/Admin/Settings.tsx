@@ -1,5 +1,6 @@
 import { useForm, usePage } from '@inertiajs/react';
 import { TypographySettings, type TypographyPayload } from '@/Components/domain/TypographySettings';
+import { type NotificationTestInfo } from '@/Components/domain/NotificationTestPanel';
 import { type WhatsAppSettings, WhatsAppSettingsPanel } from '@/Components/domain/WhatsAppSettingsPanel';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Checkbox, DetailList, Input, PageHeader, Select, Tabs, Textarea } from '@/Components/ui';
 import { useState } from 'react';
@@ -32,7 +33,7 @@ type MobileApp = {
     force_update: boolean; maintenance: boolean; maintenance_message: string;
 };
 
-export default function Settings({ settings, plans, env, whatsapp, mail, branding, authMedia, google, mobileApp, typography }: { settings: Record<string, string | null>; plans: SelectOption[]; env: Record<string, string | boolean>; whatsapp: WhatsAppSettings; mail: MailSettings; branding: Branding; authMedia: AuthMedia; google: GoogleSettings; mobileApp: MobileApp; typography: TypographyPayload }) {
+export default function Settings({ settings, plans, env, whatsapp, notificationTest, mail, branding, authMedia, google, mobileApp, typography }: { settings: Record<string, string | null>; plans: SelectOption[]; env: Record<string, string | boolean>; whatsapp: WhatsAppSettings; notificationTest: NotificationTestInfo; mail: MailSettings; branding: Branding; authMedia: AuthMedia; google: GoogleSettings; mobileApp: MobileApp; typography: TypographyPayload }) {
     const t = useT();
     const { auth } = usePage<SharedProps>().props;
     const brand = useForm<{ site_name: string; site_tagline: string; logo: File | null; favicon: File | null; remove_logo: boolean; remove_favicon: boolean; contact_email: string; contact_phone: string; contact_address: string } & Record<`social_${keyof Branding['social']}`, string>>({
@@ -238,7 +239,7 @@ export default function Settings({ settings, plans, env, whatsapp, mail, brandin
                 </Card>
                 </div>
             )}
-            {tab === 'whatsapp' && <WhatsAppSettingsPanel whatsapp={whatsapp} />}
+            {tab === 'whatsapp' && <WhatsAppSettingsPanel whatsapp={whatsapp} test={notificationTest} />}
             {tab === 'typography' && (
                 <div className="grid gap-6">
                 <TypographySettings typography={typography} />

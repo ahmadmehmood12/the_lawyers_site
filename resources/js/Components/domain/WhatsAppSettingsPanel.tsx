@@ -1,7 +1,8 @@
 import { router, useForm } from '@inertiajs/react';
-import { CheckCircle2, Copy, PlugZap, Radio } from 'lucide-react';
+import { CheckCircle2, Copy, PlugZap, Radio, Send } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Checkbox, Input, Select } from '@/Components/ui';
+import { type NotificationTestInfo, NotificationTestPanel } from '@/Components/domain/NotificationTestPanel';
 import { cn } from '@/lib/cn';
 import { useT } from '@/lib/i18n';
 
@@ -18,7 +19,7 @@ export type WhatsAppSettings = {
  * Admin, Settings, WhatsApp (PlatformController::saveWhatsAppSettings). One active provider at a time;
  * credentials for both are kept. Secrets are write only: the page only learns whether one is saved.
  */
-export function WhatsAppSettingsPanel({ whatsapp }: { whatsapp: WhatsAppSettings }) {
+export function WhatsAppSettingsPanel({ whatsapp, test }: { whatsapp: WhatsAppSettings; test: NotificationTestInfo }) {
     const t = useT();
     const form = useForm({
         enabled: whatsapp.enabled ? '1' : '0',
@@ -37,7 +38,7 @@ export function WhatsAppSettingsPanel({ whatsapp }: { whatsapp: WhatsAppSettings
     const saved = (has: boolean) => (has ? t('Saved. Leave blank to keep it.') : t('Not saved yet.'));
     const secrets = ['token', 'app_secret', 'verify_token', 'green_api_token', 'green_api_webhook_token', 'clear_token', 'clear_app_secret', 'clear_verify_token', 'clear_green_api_token', 'clear_green_api_webhook_token'] as const;
     const save = () => form.put(route('admin.whatsapp-settings.update'), { preserveScroll: true, onSuccess: () => form.reset(...secrets) });
-    const test = (provider: 'meta' | 'green_api') => router.post(route('admin.whatsapp-settings.test'), { provider }, { preserveScroll: true, onStart: () => setTesting(provider), onFinish: () => setTesting(null) });
+    const testConnection = (provider: 'meta' | 'green_api') => router.post(route('admin.whatsapp-settings.test'), { provider }, { preserveScroll: true, onStart: () => setTesting(provider), onFinish: () => setTesting(null) });
 
     const providers = [
         { key: 'meta' as const, title: 'Meta WhatsApp Cloud API', text: t('Official API. Needs a Meta Business account and templates approved by Meta.'), configured: whatsapp.meta.configured },
@@ -78,7 +79,7 @@ export function WhatsAppSettingsPanel({ whatsapp }: { whatsapp: WhatsAppSettings
             </Card>
 
             <ProviderCard title="Meta WhatsApp Cloud API" icon={<CheckCircle2 className="size-4" />} configured={whatsapp.meta.configured} active={whatsapp.provider === 'meta'}
-                onTest={() => test('meta')} testing={testing === 'meta'}>
+                onTest={() => testConnection('meta')} testing={testing === 'meta'} testMessage={<TestMessageRow provider="meta" configured={whatsapp.meta.configured} test={test} />}>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Input label={t('Phone number ID')} value={form.data.phone_number_id} onChange={(e) => form.setData('phone_number_id', e.target.value)} error={form.errors.phone_number_id} hint={t('Meta Business Suite, WhatsApp, API setup.')} />
                     <Input label={t('API version')} value={form.data.api_version} onChange={(e) => form.setData('api_version', e.target.value)} error={form.errors.api_version} placeholder="v21.0" />
@@ -96,7 +97,7 @@ export function WhatsAppSettingsPanel({ whatsapp }: { whatsapp: WhatsAppSettings
             </ProviderCard>
 
             <ProviderCard title="Green-API" icon={<Radio className="size-4" />} configured={whatsapp.green_api.configured} active={whatsapp.provider === 'green_api'}
-                onTest={() => test('green_api')} testing={testing === 'green_api'}>
+                onTest={() => testConnection('green_api')} testing={testing === 'green_api'} testMessage={<TestMessageRow provider="green_api" configured={whatsapp.green_api.configured} test={test} />}>
                 <Alert tone="info">{t('In the Green-API console: link the WhatsApp phone by QR code, set the webhook URL below with the same webhook token, and turn on incoming and outgoing message notifications. Every template is sent as its own text, so keep template wording professional.')}</Alert>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Input label={t('API URL')} value={form.data.green_api_url} onChange={(e) => form.setData('green_api_url', e.target.value)} error={form.errors.green_api_url} hint={t('Shown as apiUrl in the console, for example https://7103.api.greenapi.com.')} />
@@ -115,11 +116,13 @@ export function WhatsAppSettingsPanel({ whatsapp }: { whatsapp: WhatsAppSettings
             <div className="flex justify-end">
                 <Button size="lg" loading={form.processing} onClick={save}>{t('Save WhatsApp settings')}</Button>
             </div>
+
+            <NotificationTestPanel info={test} />
         </div>
     );
 }
 
-function ProviderCard({ title, icon, configured, active, onTest, testing, children }: { title: string; icon: ReactNode; configured: boolean; active: boolean; onTest: () => void; testing: boolean; children: ReactNode }) {
+function ProviderCard({ title, icon, configured, active, onTest, testing, testMessage, children }: { title: string; icon: ReactNode; configured: boolean; active: boolean; onTest: () => void; testing: boolean; testMessage: ReactNode; children: ReactNode }) {
     const t = useT();
     return (
         <Card>
@@ -128,8 +131,35 @@ function ProviderCard({ title, icon, configured, active, onTest, testing, childr
             <CardBody className="space-y-4">
                 {!configured && <p className="text-sm text-navy-500">{t('Save the credentials first, then test the connection.')}</p>}
                 {children}
+                {testMessage}
             </CardBody>
         </Card>
+    );
+}
+
+/**
+ * After "Test connection" passes: one real message through this provider (PlatformController::sendWhatsAppTest).
+ * Default message: Green-API sends a plain test text; Meta sends its built-in hello_world template.
+ */
+function TestMessageRow({ provider, configured, test }: { provider: 'meta' | 'green_api'; configured: boolean; test: NotificationTestInfo }) {
+    const t = useT();
+    const form = useForm({ provider, phone: test.phone, template_id: '' });
+    return (
+        <div className="rounded-lg border border-dashed border-navy-200 p-4 dark:border-navy-700">
+            <p className="text-sm font-semibold text-navy-900 dark:text-white">{t('Send a test message')}</p>
+            <p className="mb-3 text-xs text-navy-500 dark:text-navy-400">
+                {provider === 'meta'
+                    ? t('Run “Test connection” first. The default test uses Meta’s built-in “hello_world” template; your own templates work only after Meta approves them.')
+                    : t('Run “Test connection” first. The default test is a short plain text; or pick one of your templates to see exactly how it reads (sample values fill the blanks).')}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <Input label={t('WhatsApp number')} inputMode="tel" value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} error={form.errors.phone} placeholder="923001234567" disabled={!configured} />
+                <Select label={t('Message')} value={form.data.template_id} onChange={(e) => form.setData('template_id', e.target.value)} error={form.errors.template_id} disabled={!configured}
+                    options={[{ value: '', label: provider === 'meta' ? t('Default: hello_world (Meta sample)') : t('Default: plain test text') }, ...test.templates.map((x) => ({ value: String(x.id), label: x.label }))]} />
+                <Button variant="secondary" icon={<Send className="size-4" />} loading={form.processing} disabled={!configured || !form.data.phone}
+                    onClick={() => form.post(route('admin.whatsapp-settings.test-message'), { preserveScroll: true })}>{t('Send test message')}</Button>
+            </div>
+        </div>
     );
 }
 

@@ -14,6 +14,7 @@ use App\Services\Ai\AiProvider;
 use App\Services\Auth\GoogleSignIn;
 use App\Services\Mail\MailSettings;
 use App\Services\Mobile\MobileAppConfig;
+use App\Services\Notifications\NotificationTester;
 use App\Services\WhatsApp\WhatsAppClient;
 use App\Support\ActivityPresenter;
 use App\Support\PublicFile;
@@ -85,6 +86,7 @@ class PlatformController extends Controller
             'displayName' => app(WhatsAppClient::class)->displayName(),
             'settingsUrl' => route('admin.settings.edit'),
             'filters' => $request->only(['status', 'channel', 'event']),
+            'notificationTest' => app(NotificationTester::class)->adminPayload($request->user()),
             // Totals per channel and status for the log header (email + WhatsApp; in-app excluded).
             'totals' => NotificationDelivery::query()->where('channel', '!=', 'in_app')->selectRaw('channel, status, count(*) as total')->groupBy('channel', 'status')->get()
                 ->map(fn ($r) => ['channel' => $r->channel instanceof \BackedEnum ? $r->channel->value : $r->channel, 'status' => $r->status instanceof \BackedEnum ? $r->status->value : $r->status, 'total' => (int) $r->total]),
@@ -103,12 +105,13 @@ class PlatformController extends Controller
         return back()->with('success', __('WhatsApp template saved.'));
     }
 
-    public function settings(): Response
+    public function settings(Request $request): Response
     {
         return Inertia::render('Admin/Settings', [
             'settings' => collect(self::SETTINGS)->mapWithKeys(fn ($k) => [$k => Setting::get($k)]),
             'plans' => Plan::query()->orderBy('sort_order')->get(['slug', 'name'])->map(fn ($p) => ['value' => $p->slug, 'label' => $p->name]),
             'whatsapp' => $this->whatsAppSettings(),
+            'notificationTest' => app(NotificationTester::class)->adminPayload($request->user()),
             'mail' => app(MailSettings::class)->values(),
             'branding' => $this->brandingSettings(),
             'authMedia' => self::authMedia(),
@@ -228,6 +231,48 @@ class PlatformController extends Controller
         $result = app(WhatsAppClient::class)->provider($provider)->testConnection();
 
         return back()->with($result['ok'] ? 'success' : 'error', $result['message']);
+    }
+
+    /** After the connection test: one real WhatsApp message through one provider to a number the admin types. */
+    public function sendWhatsAppTest(Request $request, NotificationTester $tester): RedirectResponse
+    {
+        $validated = $request->validate([
+            'provider' => ['required', Rule::in(WhatsAppClient::PROVIDERS)],
+            'phone' => ['required', 'string', 'max:30'],
+            'template_id' => ['nullable', 'integer', 'exists:whatsapp_templates,id'],
+        ]);
+        $template = filled($validated['template_id'] ?? null) ? WhatsAppTemplate::query()->find($validated['template_id']) : null;
+        $result = $tester->whatsApp($request->user(), $validated['provider'], $validated['phone'], $template);
+
+        activity('admin')->causedBy($request->user())
+            ->withProperties(['provider' => $validated['provider'], 'template' => $template?->key, 'ok' => $result['ok']])
+            ->log('whatsapp_test_sent');
+
+        return back()->with($result['ok'] ? 'success' : 'error', $result['message']);
+    }
+
+    /** "Test all notifications": one test per chosen channel, sent now; per-channel results come back as flash data. */
+    public function sendNotificationTest(Request $request, NotificationTester $tester): RedirectResponse
+    {
+        $validated = $request->validate([
+            'channels' => ['required', 'array', 'min:1'],
+            'channels.*' => ['string', Rule::in(NotificationTester::CHANNELS)],
+            'email' => ['nullable', 'email', 'max:255', Rule::requiredIf(in_array('email', (array) $request->input('channels'), true))],
+            'phone' => ['nullable', 'string', 'max:30', Rule::requiredIf(in_array('whatsapp', (array) $request->input('channels'), true))],
+        ]);
+        $results = $tester->all($request->user(), $validated['channels'], $validated['email'] ?? null, $validated['phone'] ?? null);
+        $failed = collect($results)->where('status', 'failed')->count();
+        $sent = collect($results)->where('status', 'sent')->count();
+
+        activity('admin')->causedBy($request->user())
+            ->withProperties(['results' => collect($results)->mapWithKeys(fn ($r) => [$r['channel'] => $r['status']])->all()])
+            ->log('notification_test_sent');
+
+        Inertia::flash('notification_test', $results);
+
+        return back()->with($failed ? 'error' : 'success', __('Test finished: :sent sent, :failed failed, :skipped skipped. See the results under the button.', [
+            'sent' => $sent, 'failed' => $failed, 'skipped' => count($results) - $sent - $failed,
+        ]));
     }
 
     /** @return array<string, mixed> */

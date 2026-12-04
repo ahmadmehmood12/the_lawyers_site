@@ -1,6 +1,7 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { type NotificationTestInfo, NotificationTestPanel } from '@/Components/domain/NotificationTestPanel';
 import { Alert, Badge, Button, Card, CardHeader, Input, Modal, PageHeader, Pagination, Select, StatusBadge, Textarea } from '@/Components/ui';
 import AppLayout from '@/Layouts/AppLayout';
 import { formatDateTime } from '@/lib/format';
@@ -9,7 +10,7 @@ import type { Paginated } from '@/types';
 
 type Template = { id: number; key: string; name: string; language: string; body_preview: string; variable_count: number; status: string };
 
-export default function Notifications({ templates, deliveries, configured, enabled, displayName, settingsUrl, filters, totals }: { totals: { channel: string; status: string; total: number }[]; templates: Template[]; deliveries: Paginated<any>; configured: boolean; enabled: boolean; displayName: string; settingsUrl: string; filters: Record<string, string> }) {
+export default function Notifications({ templates, deliveries, configured, enabled, displayName, settingsUrl, filters, totals, notificationTest }: { notificationTest: NotificationTestInfo; totals: { channel: string; status: string; total: number }[]; templates: Template[]; deliveries: Paginated<any>; configured: boolean; enabled: boolean; displayName: string; settingsUrl: string; filters: Record<string, string> }) {
     const t = useT();
     const { locale } = useLocale();
     const [editing, setEditing] = useState<Template | null | undefined>(undefined);
@@ -40,6 +41,7 @@ export default function Notifications({ templates, deliveries, configured, enabl
                     <Pagination meta={deliveries} />
                 </Card>
             </div>
+            <div className="mt-6"><NotificationTestPanel info={notificationTest} /></div>
             {editing !== undefined && <TemplateDialog key={editing?.id ?? 'new'} template={editing} onClose={() => setEditing(undefined)} />}
         </AppLayout>
     );
