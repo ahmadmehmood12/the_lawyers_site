@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\DeviceTokenController;
+use App\Http\Controllers\Account\GoogleCalendarController;
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClientPortalController;
@@ -129,6 +130,8 @@ Route::middleware(['auth:sanctum', 'api.active', 'verified', 'account:lawyer,sta
 | message + where the web would go next ({route, params}); files stream as on the web.
 */
 Route::middleware(['auth:sanctum', 'api.active', 'verified', 'account:lawyer,staff', 'workspace', 'api.web'])->prefix('workspace')->name('web.')->group(function () {
+    // Google Calendar + Meet: disconnect (connecting needs Google's consent screen in a browser, on the website).
+    Route::delete('account/google-calendar', [GoogleCalendarController::class, 'disconnect'])->name('account.google-calendar.destroy');
     // Clients
     Route::get('clients/create', [ClientController::class, 'create'])->name('clients.create');
     Route::post('clients', [ClientController::class, 'store'])->name('clients.store');

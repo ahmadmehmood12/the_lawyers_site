@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['organization_id', 'lawyer_id', 'client_id', 'requested_by', 'legal_case_id', 'contact_name', 'contact_phone', 'contact_email', 'mode', 'kind', 'starts_at', 'ends_at', 'status', 'fee', 'client_message', 'lawyer_notes', 'meeting_link', 'cancellation_reason', 'rescheduled_from_id'])]
+#[Fillable(['organization_id', 'lawyer_id', 'client_id', 'requested_by', 'legal_case_id', 'contact_name', 'contact_phone', 'contact_email', 'mode', 'kind', 'starts_at', 'ends_at', 'status', 'fee', 'client_message', 'lawyer_notes', 'meeting_link', 'google_event_id', 'google_calendar_user_id', 'cancellation_reason', 'rescheduled_from_id'])]
 class Appointment extends Model
 {
     use BelongsToOrganization;
@@ -62,5 +62,42 @@ class Appointment extends Model
     public function legalCase(): BelongsTo
     {
         return $this->belongsTo(LegalCase::class);
+    }
+
+    /** Whose Google Calendar holds the event (null with an event id = the platform account). */
+    public function googleCalendarUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'google_calendar_user_id');
+    }
+
+    public function isOnline(): bool
+    {
+        return $this->mode === AppointmentMode::Online;
+    }
+
+    /** Where an in-person appointment takes place: the lawyer's chamber address, else the firm's address. */
+    public function chamberAddress(): ?string
+    {
+        $this->loadMissing(['lawyer.lawyerProfile:id,user_id,chamber_address', 'organization:id,address']);
+        $address = $this->lawyer?->lawyerProfile?->chamber_address ?: $this->organization?->address;
+
+        return filled($address) ? trim(preg_replace('/\s+/u', ' ', (string) $address) ?? '') : null;
+    }
+
+    /**
+     * One line saying where to go: the meeting link for an online appointment, the chamber address
+     * for an in-person one. Single line (no tabs or line breaks), so it fits a WhatsApp template value.
+     */
+    public function whereLabel(): string
+    {
+        if ($this->isOnline()) {
+            return filled($this->meeting_link)
+                ? __('Online, join: :link', ['link' => $this->meeting_link])
+                : __('Online (the meeting link will be shared before the appointment)');
+        }
+
+        $address = $this->chamberAddress();
+
+        return $address ? __('In person at :address', ['address' => $address]) : __('In person');
     }
 }

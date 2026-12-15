@@ -12,6 +12,7 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Notifications\AppointmentUpdated;
 use App\Services\Access\OrganizationAccess;
+use App\Services\Google\GoogleCalendar;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -109,6 +110,7 @@ class AppointmentService
             'mode' => $data['mode'], 'kind' => $data['kind'] ?? 'meeting', 'starts_at' => $start, 'ends_at' => $start->copy()->addMinutes((int) ($data['duration'] ?? 30)),
             'status' => AppointmentStatus::Confirmed, 'fee' => $data['fee'] ?? null, 'lawyer_notes' => $data['lawyer_notes'] ?? null, 'meeting_link' => $data['meeting_link'] ?? null,
         ]);
+        $this->syncCalendar($appointment);
         $this->notifyParties($appointment, 'confirmed', lawyer: false, client: true);
 
         return $appointment;
@@ -165,6 +167,10 @@ class AppointmentService
 
         $appointment->update(['status' => $to, 'cancellation_reason' => in_array($to, [AppointmentStatus::Cancelled, AppointmentStatus::Declined], true) ? $reason : $appointment->cancellation_reason]);
 
+        // Confirmed: on Google Calendar (with a Meet link when online), before the message so it carries the link.
+        // Cancelled / declined: the event is removed.
+        $this->syncCalendar($appointment);
+
         // Accepted / declined: the client. Cancelled: both parties. Completed / missed: the other side.
         match ($to) {
             AppointmentStatus::Confirmed, AppointmentStatus::Declined => $this->notifyParties($appointment, $to->value, lawyer: false, client: true),
@@ -193,19 +199,33 @@ class AppointmentService
 
         return DB::transaction(function () use ($appointment, $startsAt, $actor, $byLawyer, $reason): Appointment {
             $duration = $appointment->starts_at->diffInMinutes($appointment->ends_at);
-            $new = $appointment->replicate(['status', 'rescheduled_from_id']);
+            // The Google event belongs to the old row (it is removed with it); the new row gets its own, and a fresh
+            // Meet link when the old link was the one Google made for that event.
+            $new = $appointment->replicate(['status', 'rescheduled_from_id', 'google_event_id', 'google_calendar_user_id']);
             $new->fill([
                 'starts_at' => $startsAt, 'ends_at' => $startsAt->copy()->addMinutes($duration),
                 'status' => $byLawyer ? AppointmentStatus::Confirmed : AppointmentStatus::Requested,
                 'rescheduled_from_id' => $appointment->id,
+                'meeting_link' => $appointment->google_event_id && str_contains((string) $appointment->meeting_link, 'meet.google.com') ? null : $appointment->meeting_link,
             ])->save();
             $appointment->update(['status' => AppointmentStatus::Cancelled, 'cancellation_reason' => $reason ?: __('Rescheduled')]);
             activity('appointments')->causedBy($actor)->performedOn($new)->withProperties(['from' => $appointment->starts_at->toIso8601String(), 'to' => $startsAt->toIso8601String(), 'reason' => $reason])->log('appointment_rescheduled');
 
-            DB::afterCommit(fn () => $this->notifyParties($new, $byLawyer ? 'rescheduled' : 'reschedule_requested', lawyer: true, client: true));
+            DB::afterCommit(function () use ($appointment, $new, $byLawyer): void {
+                $this->syncCalendar($appointment, $new);
+                $this->notifyParties($new, $byLawyer ? 'rescheduled' : 'reschedule_requested', lawyer: true, client: true);
+            });
 
             return $new;
         });
+    }
+
+    /** Google Calendar + Meet (docs/Features/Google-Calendar.md); does nothing when it is off, never throws. */
+    private function syncCalendar(Appointment ...$appointments): void
+    {
+        foreach ($appointments as $appointment) {
+            app(GoogleCalendar::class)->syncAppointment($appointment);
+        }
     }
 
     /**

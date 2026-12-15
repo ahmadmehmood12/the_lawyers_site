@@ -15,12 +15,13 @@ class PdfRenderer
 {
     /**
      * @param  array<string, mixed>  $data
+     * @param  string  $format  mPDF page format: 'A4' (portrait) or 'A4-L' (landscape, e.g. the daily cause list)
      */
-    public function render(string $view, array $data = []): string
+    public function render(string $view, array $data = [], string $format = 'A4'): string
     {
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
-            'format' => 'A4',
+            'format' => $format,
             'margin_top' => 16,
             'margin_bottom' => 18,
             'margin_left' => 16,

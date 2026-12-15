@@ -9,9 +9,11 @@ use App\Models\NotificationDelivery;
 use App\Models\Plan;
 use App\Models\Setting;
 use App\Models\Subscription;
+use App\Models\User;
 use App\Models\WhatsAppTemplate;
 use App\Services\Ai\AiProvider;
 use App\Services\Auth\GoogleSignIn;
+use App\Services\Google\GoogleCalendar;
 use App\Services\Mail\MailSettings;
 use App\Services\Mobile\MobileAppConfig;
 use App\Services\Notifications\NotificationTester;
@@ -98,6 +100,7 @@ class PlatformController extends Controller
         $validated = $request->validate([
             'key' => ['required', 'alpha_dash', 'max:60'], 'name' => ['required', 'string', 'max:120'], 'language' => ['required', Rule::in(['en', 'ur'])],
             'body_preview' => ['required', 'string', 'max:1024'], 'variable_count' => ['required', 'integer', 'between:0,10'],
+            'header_type' => ['required', Rule::in(['none', WhatsAppTemplate::HeaderDocument])],
             'status' => ['required', Rule::in(['pending', 'approved', 'rejected', 'disabled'])],
         ]);
         ($template ?? new WhatsAppTemplate)->fill([...$validated, 'category' => 'utility'])->save();
@@ -152,6 +155,8 @@ class PlatformController extends Controller
             'green_api' => [
                 'configured' => $client->greenApi()->isConfigured(),
                 'api_url' => $green['api_url'],
+                'media_url' => (string) Setting::get('green_api_media_url', ''),
+                'media_url_default' => $green['media_url'],
                 'id_instance' => (string) ($green['id_instance'] ?? ''),
                 'has_token' => filled($green['token']),
                 'has_webhook_token' => filled($green['webhook_token']),
@@ -179,6 +184,7 @@ class PlatformController extends Controller
             'clear_app_secret' => ['boolean'],
             'clear_verify_token' => ['boolean'],
             'green_api_url' => ['nullable', 'url:https', 'max:255'],
+            'green_api_media_url' => ['nullable', 'url:https', 'max:255'],
             'green_api_id_instance' => ['nullable', 'string', 'max:30', 'regex:/^\d*$/'],
             'green_api_token' => ['nullable', 'string', 'max:255'],
             'green_api_webhook_token' => ['nullable', 'string', 'max:255'],
@@ -194,6 +200,7 @@ class PlatformController extends Controller
         Setting::put('whatsapp_phone_number_id', trim((string) ($validated['phone_number_id'] ?? '')) ?: null);
         Setting::put('whatsapp_api_version', trim($validated['api_version']));
         Setting::put('green_api_url', trim((string) ($validated['green_api_url'] ?? '')) ?: null);
+        Setting::put('green_api_media_url', trim((string) ($validated['green_api_media_url'] ?? '')) ?: null);
         Setting::put('green_api_id_instance', trim((string) ($validated['green_api_id_instance'] ?? '')) ?: null);
 
         $secrets = [
@@ -418,13 +425,15 @@ class PlatformController extends Controller
     }
 
     /**
-     * Sign in with Google for the admin form. The secret is write only: the page only learns if one is saved.
+     * Sign in with Google and Google Calendar + Meet for the admin form. The secret is write only: the page only
+     * learns if one is saved. Calendar uses the same OAuth client with its own redirect URI.
      *
-     * @return array{enabled: bool, client_id: string, has_secret: bool, configured: bool, redirect_url: string}
+     * @return array{enabled: bool, client_id: string, has_secret: bool, configured: bool, redirect_url: string, calendar: array<string, mixed>}
      */
     private function googleSettings(): array
     {
         $google = app(GoogleSignIn::class);
+        $calendar = app(GoogleCalendar::class);
 
         return [
             'enabled' => Setting::get('google_signin_enabled', '1') === '1',
@@ -432,7 +441,31 @@ class PlatformController extends Controller
             'has_secret' => Setting::hasSecret('google_client_secret'),
             'configured' => $google->isEnabled(),
             'redirect_url' => $google->redirectUrl(),
+            'calendar' => [
+                'enabled' => Setting::get('google_calendar_enabled', '0') === '1',
+                'active' => $calendar->isEnabled(),
+                'has_credentials' => $calendar->hasCredentials(),
+                'redirect_url' => $calendar->redirectUrl(),
+                'scope' => GoogleCalendar::Scope,
+                'platform' => $calendar->platformStatus(),
+                'connected_lawyers' => User::query()->whereNotNull('google_calendar_token')->count(),
+            ],
         ];
+    }
+
+    /** Google Calendar + Meet on or off (docs/Features/Google-Calendar.md). */
+    public function saveGoogleCalendarSettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['enabled' => ['required', Rule::in(['0', '1'])]]);
+
+        if ($validated['enabled'] === '1' && ! app(GoogleCalendar::class)->hasCredentials()) {
+            return back()->withErrors(['enabled' => __('Save the Google client ID and secret above first.')]);
+        }
+
+        Setting::put('google_calendar_enabled', $validated['enabled']);
+        activity('admin')->causedBy($request->user())->withProperties($validated)->log('google_calendar_settings_changed');
+
+        return back()->with('success', $validated['enabled'] === '1' ? __('Google Calendar and Meet switched on.') : __('Google Calendar and Meet switched off.'));
     }
 
     /**

@@ -63,9 +63,15 @@ class PlatformContentSeeder extends Seeder
             ['feedback_received', 'feedback_received_ur_v1', 'ur', 'محترم {{1}}، {{2}} کو آپ کی رائے موصول ہو گئی ہے (حوالہ {{3}})۔ ہم اسے جلد از جلد حل کرنے کی کوشش کریں گے۔', 3],
             ['contact_received', 'contact_received_v1', 'en', 'Dear {{1}}, thank you for contacting {{2}}. Your reference is {{3}}. We will reply soon.', 3],
             ['contact_received', 'contact_received_ur_v1', 'ur', 'محترم {{1}}، {{2}} سے رابطہ کرنے کا شکریہ۔ آپ کا حوالہ نمبر {{3}} ہے۔ ہم جلد جواب دیں گے۔', 3],
+            // These two carry a PDF (case file / diary page): for Meta, submit them with a DOCUMENT header.
+            ['hearing_reminder_client', 'hearing_reminder_client_v1', 'en', 'Dear {{1}}, reminder: your case "{{2}}" is fixed for hearing on {{3}} at {{4}} in {{5}}. Please confirm by replying to this message and be on time: reach the court 30 minutes early with your CNIC. Your case file is attached.', 5, 'document'],
+            ['hearing_reminder_client', 'hearing_reminder_client_ur_v1', 'ur', 'محترم {{1}}، یاد دہانی: آپ کا مقدمہ "{{2}}" مورخہ {{3}} وقت {{4}} کو {{5}} میں سماعت کے لیے مقرر ہے۔ براہ کرم اس پیغام کا جواب دے کر تصدیق کریں اور وقت پر پہنچیں: اپنے شناختی کارڈ کے ساتھ 30 منٹ پہلے عدالت پہنچیں۔ آپ کی کیس فائل منسلک ہے۔', 5, 'document'],
+            ['daily_cause_list', 'daily_cause_list_v1', 'en', 'Good morning {{1}}, your cause list for {{2}}: {{3}}. The diary page with courts, times, judges and stages is attached.', 3, 'document'],
+            ['daily_cause_list', 'daily_cause_list_ur_v1', 'ur', 'صبح بخیر {{1}}، {{2}} کی آپ کی کاز لسٹ: {{3}}۔ عدالتوں، اوقات، ججز اور مراحل کے ساتھ ڈائری کا صفحہ منسلک ہے۔', 3, 'document'],
         ];
-        foreach ($templates as [$key, $name, $language, $body, $vars]) {
-            WhatsAppTemplate::query()->firstOrCreate(['key' => $key, 'language' => $language], ['name' => $name, 'category' => 'utility', 'body_preview' => $body, 'variable_count' => $vars, 'status' => 'pending']);
+        foreach ($templates as $row) {
+            [$key, $name, $language, $body, $vars] = $row;
+            WhatsAppTemplate::query()->firstOrCreate(['key' => $key, 'language' => $language], ['name' => $name, 'category' => 'utility', 'body_preview' => $body, 'variable_count' => $vars, 'header_type' => $row[5] ?? 'none', 'status' => 'pending']);
         }
 
         $notice = '<p><em>This page is a starting draft and must be reviewed by the platform’s legal counsel before launch.</em></p>';

@@ -1,8 +1,8 @@
-import { useForm, usePage } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import { TypographySettings, type TypographyPayload } from '@/Components/domain/TypographySettings';
 import { type NotificationTestInfo } from '@/Components/domain/NotificationTestPanel';
 import { type WhatsAppSettings, WhatsAppSettingsPanel } from '@/Components/domain/WhatsAppSettingsPanel';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Checkbox, DetailList, Input, PageHeader, Select, Tabs, Textarea } from '@/Components/ui';
+import { Alert, Badge, Button, buttonClasses, Card, CardBody, CardHeader, Checkbox, DetailList, Input, PageHeader, Select, Tabs, Textarea } from '@/Components/ui';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import { useT } from '@/lib/i18n';
@@ -23,7 +23,8 @@ type Branding = {
 
 const fileClasses = 'block w-full text-sm text-navy-700 file:me-3 file:rounded-md file:border-0 file:bg-navy-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy-800 hover:file:bg-navy-200 dark:text-navy-200 dark:file:bg-navy-800 dark:file:text-navy-100';
 
-type GoogleSettings = { enabled: boolean; client_id: string; has_secret: boolean; configured: boolean; redirect_url: string };
+type GoogleCalendarSettings = { enabled: boolean; active: boolean; has_credentials: boolean; redirect_url: string; scope: string; platform: { connected: boolean; email: string | null; connected_at: string | null }; connected_lawyers: number };
+type GoogleSettings = { enabled: boolean; client_id: string; has_secret: boolean; configured: boolean; redirect_url: string; calendar: GoogleCalendarSettings };
 
 type MobileApp = {
     app_name: string; icon_url: string | null; push_enabled: boolean; push_ready: boolean;
@@ -264,6 +265,7 @@ export default function Settings({ settings, plans, env, whatsapp, notificationT
                         </div>
                     </CardBody>
                 </Card>
+                <GoogleCalendarCard calendar={google.calendar} />
                 <Card>
                     <CardHeader title={t('Sign-in page')} description={t('The panel beside the sign-in and sign-up forms on large screens. Use a professional image, or a short looping video with no sound.')} />
                     <CardBody className="space-y-5">
@@ -382,5 +384,56 @@ function MediaField({ label, hint, current, kind, accept, error, onFile, remove,
             {error && <p className="text-xs text-red-600">{error}</p>}
             {current && <Checkbox label={t('Remove')} checked={remove} onChange={(e) => onRemove(e.target.checked)} />}
         </div>
+    );
+}
+
+/**
+ * Google Calendar + Meet (docs/Features/Google-Calendar.md): confirmed appointments go on the lawyer's own Google
+ * Calendar (or the platform account) with a Meet link for online ones. Uses the Google sign-in OAuth client above.
+ */
+function GoogleCalendarCard({ calendar }: { calendar: GoogleCalendarSettings }) {
+    const t = useT();
+    const form = useForm({ enabled: calendar.enabled ? '1' : '0' });
+    return (
+        <Card>
+            <CardHeader
+                title={t('Google Calendar and Meet')}
+                description={t('Confirmed appointments and consultations are added to Google Calendar, with a Google Meet link for online ones. The link goes to the client by email and WhatsApp.')}
+                actions={<Badge tone={calendar.active ? 'green' : 'amber'}>{calendar.active ? t('On') : t('Off')}</Badge>}
+            />
+            <CardBody className="space-y-4">
+                <Alert tone="info">
+                    <ol className="list-decimal space-y-1 ps-4">
+                        <li>{t('Uses the same Google client ID and secret as Sign in with Google above.')}</li>
+                        <li>{t('In Google Cloud, APIs & Services, Library: enable the Google Calendar API in the same project.')}</li>
+                        <li>{t('OAuth consent screen: add the calendar scope below and publish the app. In “Testing” mode Google stops the connection after 7 days.')}</li>
+                        <li>{t('Credentials, your OAuth client: add the redirect URI below under Authorized redirect URIs.')}</li>
+                        <li>{t('Each lawyer connects their own Google account in Account settings. Lawyers who have not connected use the platform account below.')}</li>
+                    </ol>
+                </Alert>
+                {!calendar.has_credentials && <Alert tone="warning">{t('Save the Google client ID and secret above first.')}</Alert>}
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <Select label={t('Google Calendar and Meet')} value={form.data.enabled} onChange={(e) => form.setData('enabled', e.target.value)} error={form.errors.enabled} options={[{ value: '1', label: t('On') }, { value: '0', label: t('Off') }]} />
+                    <Input label={t('Authorized redirect URI')} value={calendar.redirect_url} readOnly onFocus={(e) => e.currentTarget.select()} hint={t('Add this as a second redirect URI in Google Cloud.')} />
+                    <Input wrapperClassName="sm:col-span-2" label={t('Scope to add on the consent screen')} value={calendar.scope} readOnly onFocus={(e) => e.currentTarget.select()} />
+                </div>
+                <div className="rounded-lg border border-navy-100 p-4 dark:border-navy-800">
+                    <p className="text-sm font-semibold text-navy-900 dark:text-white">{t('Platform Google account')}</p>
+                    <p className="mt-1 text-xs text-navy-500">{t('Holds the events of lawyers who have not connected their own Google account; the lawyer is invited as a guest.')}</p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        {calendar.platform.connected
+                            ? <span className="text-sm"><Badge tone="green">{t('Connected')}</Badge> <span className="ltr-nums ms-2">{calendar.platform.email}</span></span>
+                            : <span className="text-sm text-navy-500">{t('Not connected')}</span>}
+                        {calendar.platform.connected
+                            ? <Button size="sm" variant="secondary" onClick={() => router.delete(route('admin.google-calendar.disconnect'), { preserveScroll: true })}>{t('Disconnect')}</Button>
+                            : calendar.has_credentials && <a href={route('admin.google-calendar.connect')} className={buttonClasses('secondary', 'sm')}>{t('Connect platform Google account')}</a>}
+                    </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs text-navy-500">{t('Lawyers connected: :count', { count: calendar.connected_lawyers })}</span>
+                    <Button loading={form.processing} onClick={() => form.put(route('admin.google-calendar-settings.update'), { preserveScroll: true })}>{t('Save Google Calendar')}</Button>
+                </div>
+            </CardBody>
+        </Card>
     );
 }

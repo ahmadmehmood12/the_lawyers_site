@@ -24,7 +24,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'phone', 'avatar_path', 'password', 'account_type', 'locale', 'theme', 'referral_code', 'coupon_code', 'fcm_token', 'fcm_platform'])]
-#[Hidden(['password', 'google_id', 'fcm_token', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
+#[Hidden(['password', 'google_id', 'fcm_token', 'google_calendar_token', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -51,6 +51,9 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'whatsapp_consent_at' => 'datetime',
             'whatsapp_consent_revoked_at' => 'datetime',
             'fcm_token_updated_at' => 'datetime',
+            // Google Calendar refresh token (docs/Features/Google-Calendar.md); never sent to the browser.
+            'google_calendar_token' => 'encrypted',
+            'google_calendar_connected_at' => 'datetime',
         ];
     }
 

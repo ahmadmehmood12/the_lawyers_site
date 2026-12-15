@@ -56,6 +56,8 @@ return [
     */
     'green_api' => [
         'api_url' => env('GREEN_API_URL', 'https://api.green-api.com'),
+        // File uploads (PDF attachments) go to the media host; blank = derived from api_url (".api." -> ".media.").
+        'media_url' => env('GREEN_API_MEDIA_URL'),
         'id_instance' => env('GREEN_API_ID_INSTANCE'),
         'token' => env('GREEN_API_TOKEN'),
         'webhook_token' => env('GREEN_API_WEBHOOK_TOKEN'),

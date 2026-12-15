@@ -1,7 +1,7 @@
 import { router, useForm, usePage } from '@inertiajs/react';
-import { Camera, KeyRound, LogOut, MessageCircle, MonitorSmartphone, ShieldCheck, Trash2 } from 'lucide-react';
+import { CalendarCheck, Camera, KeyRound, LogOut, MessageCircle, MonitorSmartphone, ShieldCheck, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Alert, Avatar, Badge, Button, Card, CardBody, CardHeader, Input, PageHeader, Select } from '@/Components/ui';
+import { Alert, Avatar, Badge, Button, buttonClasses, Card, CardBody, CardHeader, Input, PageHeader, Select } from '@/Components/ui';
 import AppLayout from '@/Layouts/AppLayout';
 import { formatDateTime } from '@/lib/format';
 import { useLocale, useT } from '@/lib/i18n';
@@ -11,7 +11,9 @@ type Session = { id: string; ip_address: string | null; agent: string; last_acti
 
 type WhatsAppConsentInfo = { consent: boolean; consent_at: string | null; revoked_at: string | null; source: string | null; phone: string | null };
 
-export default function AccountEdit({ sessions, deletionRequestedAt, area, whatsapp }: { sessions: Session[]; deletionRequestedAt: string | null; area: 'workspace' | 'portal' | 'admin'; whatsapp: WhatsAppConsentInfo }) {
+type GoogleCalendarInfo = { available: boolean; connected: boolean; email: string | null; connected_at: string | null };
+
+export default function AccountEdit({ sessions, deletionRequestedAt, area, whatsapp, googleCalendar }: { sessions: Session[]; deletionRequestedAt: string | null; area: 'workspace' | 'portal' | 'admin'; whatsapp: WhatsAppConsentInfo; googleCalendar: GoogleCalendarInfo }) {
     const t = useT();
     const { locale } = useLocale();
     const { auth } = usePage<SharedProps>().props;
@@ -74,6 +76,7 @@ export default function AccountEdit({ sessions, deletionRequestedAt, area, whats
                 </Card>
                 <TwoFactor enabled={user.two_factor_enabled} />
                 {area !== 'admin' && <WhatsAppConsentCard info={whatsapp} />}
+                {(googleCalendar.available || googleCalendar.connected) && <GoogleCalendarCard info={googleCalendar} />}
                 <Card>
                     <CardHeader title={t('Active sessions')} />
                     <ul className="divide-y divide-navy-100 dark:divide-navy-800">
@@ -186,6 +189,35 @@ function WhatsAppConsentCard({ info }: { info: WhatsAppConsentInfo }) {
                         {form.errors.agree && <p className="text-xs text-red-600">{form.errors.agree}</p>}
                         <Button type="submit" icon={<MessageCircle className="size-4" />} loading={form.processing} disabled={!form.data.agree || !form.data.phone}>{t('Turn on WhatsApp messages')}</Button>
                     </form>
+                )}
+            </CardBody>
+        </Card>
+    );
+}
+
+/**
+ * Google Calendar + Meet (GoogleCalendarController): once connected, confirmed appointments go on this Google
+ * Calendar with the client invited, and online ones get a Google Meet link this account hosts.
+ */
+function GoogleCalendarCard({ info }: { info: GoogleCalendarInfo }) {
+    const t = useT();
+    const { locale } = useLocale();
+    return (
+        <Card>
+            <CardHeader title={t('Google Calendar and Meet')} actions={info.connected ? <Badge tone="green" icon={<CalendarCheck className="size-3" />}>{t('Connected')}</Badge> : <Badge>{t('Not connected')}</Badge>} />
+            <CardBody className="space-y-4">
+                {info.connected ? (
+                    <>
+                        <p className="text-sm text-navy-600 dark:text-navy-300">{t('Confirmed appointments are added to the Google Calendar of :email, with the client invited. Online ones get a Google Meet link that you host, sent to the client by email and WhatsApp.', { email: info.email ?? '' })}</p>
+                        {info.connected_at && <p className="text-xs text-navy-500">{t('Connected on :date.', { date: formatDateTime(info.connected_at, locale) })}</p>}
+                        <Button variant="secondary" onClick={() => router.delete(route('account.google-calendar.destroy'), { preserveScroll: true })}>{t('Disconnect Google Calendar')}</Button>
+                    </>
+                ) : (
+                    <>
+                        <p className="text-sm text-navy-600 dark:text-navy-300">{t('Connect your Google account so confirmed appointments and consultations appear on your Google Calendar, with a Google Meet link for online ones.')}</p>
+                        <p className="text-xs text-navy-500">{t('We only add and update the events of your appointments. You can disconnect at any time.')}</p>
+                        {info.available && <a href={route('account.google-calendar.connect')} className={buttonClasses('primary', 'md')}><CalendarCheck className="size-4" />{t('Connect Google Calendar')}</a>}
+                    </>
                 )}
             </CardBody>
         </Card>

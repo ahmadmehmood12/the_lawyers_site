@@ -77,14 +77,21 @@ class WhatsAppClient
      * Sends through the active provider and returns the provider message id.
      *
      * @param  list<string>  $variables
+     * @param  array{filename: string, content: string, mime: string}|null  $document
      */
-    public function send(string $to, WhatsAppTemplate $template, array $variables): string
+    public function send(string $to, WhatsAppTemplate $template, array $variables, ?array $document = null): string
     {
         if (! $this->isConfigured()) {
             throw new RuntimeException('WhatsApp is not configured.');
         }
 
-        return $this->provider()->send($to, $template, $variables);
+        return $this->provider()->send($to, $template, $variables, $document);
+    }
+
+    /** Whether the active provider would send a PDF with this template (so it is only built when it travels). */
+    public function carriesDocument(WhatsAppTemplate $template): bool
+    {
+        return $this->activeKey() === 'green_api' || $template->hasDocumentHeader();
     }
 
     /** Meta webhook handshake token. */

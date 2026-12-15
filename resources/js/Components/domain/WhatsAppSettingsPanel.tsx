@@ -12,7 +12,7 @@ export type WhatsAppSettings = {
     display_name: string;
     configured: boolean;
     meta: { configured: boolean; phone_number_id: string; api_version: string; has_token: boolean; has_app_secret: boolean; has_verify_token: boolean; webhook_url: string };
-    green_api: { configured: boolean; api_url: string; id_instance: string; has_token: boolean; has_webhook_token: boolean; webhook_url: string };
+    green_api: { configured: boolean; api_url: string; media_url: string; media_url_default: string; id_instance: string; has_token: boolean; has_webhook_token: boolean; webhook_url: string };
 };
 
 /**
@@ -30,6 +30,7 @@ export function WhatsAppSettingsPanel({ whatsapp, test }: { whatsapp: WhatsAppSe
         token: '', app_secret: '', verify_token: '',
         clear_token: false, clear_app_secret: false, clear_verify_token: false,
         green_api_url: whatsapp.green_api.api_url,
+        green_api_media_url: whatsapp.green_api.media_url,
         green_api_id_instance: whatsapp.green_api.id_instance,
         green_api_token: '', green_api_webhook_token: '',
         clear_green_api_token: false, clear_green_api_webhook_token: false,
@@ -101,6 +102,7 @@ export function WhatsAppSettingsPanel({ whatsapp, test }: { whatsapp: WhatsAppSe
                 <Alert tone="info">{t('In the Green-API console: link the WhatsApp phone by QR code, set the webhook URL below with the same webhook token, and turn on incoming and outgoing message notifications. Every template is sent as its own text, so keep template wording professional.')}</Alert>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Input label={t('API URL')} value={form.data.green_api_url} onChange={(e) => form.setData('green_api_url', e.target.value)} error={form.errors.green_api_url} hint={t('Shown as apiUrl in the console, for example https://7103.api.greenapi.com.')} />
+                    <Input label={t('Media URL (for PDFs)')} value={form.data.green_api_media_url} onChange={(e) => form.setData('green_api_media_url', e.target.value)} error={form.errors.green_api_media_url} placeholder={whatsapp.green_api.media_url_default} hint={t('mediaUrl from the console. Leave blank to use :url.', { url: whatsapp.green_api.media_url_default })} />
                     <Input label={t('Instance ID')} value={form.data.green_api_id_instance} onChange={(e) => form.setData('green_api_id_instance', e.target.value)} error={form.errors.green_api_id_instance} hint={t('idInstance from the console.')} />
                     <Input label={t('API token')} type="password" autoComplete="new-password" value={form.data.green_api_token} onChange={(e) => form.setData('green_api_token', e.target.value)} error={form.errors.green_api_token} hint={saved(whatsapp.green_api.has_token)} />
                     <Input label={t('Webhook token')} type="password" autoComplete="new-password" value={form.data.green_api_webhook_token} onChange={(e) => form.setData('green_api_webhook_token', e.target.value)} error={form.errors.green_api_webhook_token} hint={saved(whatsapp.green_api.has_webhook_token)} />

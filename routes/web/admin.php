@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account\GoogleCalendarController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AppointmentOverviewController;
 use App\Http\Controllers\Admin\ContentController;
@@ -179,6 +180,9 @@ Route::middleware(['auth', 'verified', 'account:platform'])->prefix('admin')->na
         Route::post('settings/branding', [PlatformController::class, 'saveBrandingSettings'])->name('branding-settings.update');
         Route::post('settings/auth-media', [PlatformController::class, 'saveAuthMediaSettings'])->name('auth-media-settings.update');
         Route::put('settings/google', [PlatformController::class, 'saveGoogleSettings'])->name('google-settings.update');
+        Route::put('settings/google-calendar', [PlatformController::class, 'saveGoogleCalendarSettings'])->name('google-calendar-settings.update');
+        Route::get('settings/google-calendar/connect', [GoogleCalendarController::class, 'connectPlatform'])->middleware('throttle:10,1')->name('google-calendar.connect');
+        Route::delete('settings/google-calendar/platform', [GoogleCalendarController::class, 'disconnectPlatform'])->name('google-calendar.disconnect');
         Route::post('settings/mobile-app', [PlatformController::class, 'saveMobileAppSettings'])->name('mobile-app-settings.update');
         Route::put('settings/fonts', [TypographyController::class, 'update'])->name('font-settings.update');
         Route::post('settings/fonts/library', [TypographyController::class, 'store'])->middleware('throttle:20,1')->name('fonts.store');

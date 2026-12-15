@@ -6,11 +6,13 @@ use App\Enums\DeliveryStatus;
 use App\Enums\NotificationChannel;
 use App\Models\NotificationDelivery;
 use App\Models\User;
+use App\Models\WhatsAppTemplate;
 use App\Notifications\PlatformNotification;
 use App\Services\WhatsApp\SecretRedactor;
 use App\Services\WhatsApp\WhatsAppClient;
 use App\Services\WhatsApp\WhatsAppConsent;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
 
@@ -36,7 +38,9 @@ class WhatsAppChannel
         }
 
         $locale = $notifiable instanceof User ? $notifiable->preferredLocale() : ($spec['locale'] ?? 'en');
-        $template = $this->client->templateFor($spec['key'], $locale);
+        // A newer template (e.g. hearing_reminder_client) falls back to the older one until it is usable.
+        $template = $this->client->templateFor($spec['key'], $locale)
+            ?? (isset($spec['fallback_key']) ? $this->client->templateFor($spec['fallback_key'], $locale) : null);
 
         $delivery = NotificationDelivery::query()->firstOrCreate(
             ['dedupe_key' => $spec['dedupe'] ?? ('wa:'.$notification->id.':'.$to)],
@@ -78,13 +82,34 @@ class WhatsAppChannel
         $delivery->increment('attempts');
 
         try {
-            $id = $this->client->send($to, $template, array_map('strval', $spec['variables'] ?? []));
+            $id = $this->client->send($to, $template, array_map('strval', $spec['variables'] ?? []), $this->document($notification, $notifiable, $template));
             $delivery->update(['status' => DeliveryStatus::Sent, 'provider' => $provider, 'template' => $template->name, 'provider_message_id' => $id, 'sent_at' => now(), 'error' => null]);
         } catch (Throwable $e) {
             $message = SecretRedactor::clean($e->getMessage(), []);
             $delivery->update(['status' => DeliveryStatus::Failed, 'provider' => $provider, 'error' => $message]);
 
             throw new RuntimeException($message, 0); // the queue retries with backoff; no secrets in the job log
+        }
+    }
+
+    /**
+     * The notification's PDF, built only when the active provider will carry it with this template. A PDF that
+     * fails to build never stops the message itself (Meta templates with a document header still need one).
+     *
+     * @return array{filename: string, content: string, mime: string}|null
+     */
+    private function document(PlatformNotification $notification, object $notifiable, WhatsAppTemplate $template): ?array
+    {
+        if (! $this->client->carriesDocument($template)) {
+            return null;
+        }
+
+        try {
+            return $notification->attachment($notifiable);
+        } catch (Throwable $e) {
+            Log::warning('WhatsApp PDF attachment could not be built', ['event' => $notification->event(), 'error' => $e->getMessage()]);
+
+            return null;
         }
     }
 }

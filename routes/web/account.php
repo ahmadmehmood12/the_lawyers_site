@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\DeviceTokenController;
 use App\Http\Controllers\Account\FeedbackController;
+use App\Http\Controllers\Account\GoogleCalendarController;
 use App\Http\Controllers\Account\HomeRedirectController;
 use App\Http\Controllers\Account\NotificationController;
 use App\Http\Controllers\Account\OnboardingController;
@@ -60,6 +61,11 @@ Route::middleware('auth')->group(function () {
     Route::post('account/sessions/logout-others', [AccountController::class, 'logoutOtherSessions'])->name('account.sessions.logout');
     Route::post('account/whatsapp-consent', [AccountController::class, 'giveWhatsAppConsent'])->middleware('throttle:10,1')->name('account.whatsapp-consent.store');
     Route::delete('account/whatsapp-consent', [AccountController::class, 'withdrawWhatsAppConsent'])->name('account.whatsapp-consent.destroy');
+    // Google Calendar + Meet for appointments (docs/Features/Google-Calendar.md): own connection, and the one
+    // callback (user or platform connection) to add under Authorized redirect URIs in Google Cloud.
+    Route::get('account/google-calendar/connect', [GoogleCalendarController::class, 'connect'])->middleware('throttle:10,1')->name('account.google-calendar.connect');
+    Route::delete('account/google-calendar', [GoogleCalendarController::class, 'disconnect'])->name('account.google-calendar.destroy');
+    Route::get('google-calendar/callback', [GoogleCalendarController::class, 'callback'])->middleware('throttle:20,1')->name('google-calendar.callback');
     // Mobile app registers this device's push token (docs/Modules/Notifications.md).
     Route::post('account/device-token', [DeviceTokenController::class, 'store'])->middleware('throttle:30,1')->name('account.device-token.store');
     Route::delete('account/device-token', [DeviceTokenController::class, 'destroy'])->name('account.device-token.destroy');

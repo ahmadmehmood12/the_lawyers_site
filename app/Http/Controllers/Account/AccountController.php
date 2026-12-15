@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
 use App\Rules\PakistaniPhone;
+use App\Services\Google\GoogleCalendar;
 use App\Services\WhatsApp\WhatsAppConsent;
 use App\Support\ImageReencoder;
 use Illuminate\Http\RedirectResponse;
@@ -46,6 +47,13 @@ class AccountController extends Controller
                 'phone' => $request->user()->phone,
             ],
             'area' => $request->user()->isClient() ? 'portal' : ($request->user()->isPlatformStaff() ? 'admin' : 'workspace'),
+            // Google Calendar + Meet (docs/Features/Google-Calendar.md): lawyers and staff only, when the admin turned it on.
+            'googleCalendar' => [
+                'available' => ! $request->user()->isClient() && app(GoogleCalendar::class)->isEnabled(),
+                'connected' => filled($request->user()->google_calendar_token),
+                'email' => $request->user()->google_calendar_email,
+                'connected_at' => $request->user()->google_calendar_connected_at?->toIso8601String(),
+            ],
         ]);
     }
 

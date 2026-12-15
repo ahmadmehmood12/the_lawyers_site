@@ -24,6 +24,9 @@ class GreenApiProvider implements WhatsAppProvider
     /** WhatsApp text limit documented by Green-API. */
     private const MAX_LENGTH = 20000;
 
+    /** sendFileByUpload caption limit; a longer message goes as text first, then the file. */
+    private const MAX_CAPTION = 1024;
+
     public function key(): string
     {
         return 'green_api';
@@ -34,11 +37,14 @@ class GreenApiProvider implements WhatsAppProvider
         return 'Green-API';
     }
 
-    /** @return array{api_url: string, id_instance: ?string, token: ?string, webhook_token: ?string} */
+    /** @return array{api_url: string, media_url: string, id_instance: ?string, token: ?string, webhook_token: ?string} */
     public function settings(): array
     {
+        $apiUrl = rtrim(Setting::get('green_api_url') ?: (string) config('services.green_api.api_url', self::DEFAULT_API_URL), '/');
+
         return [
-            'api_url' => rtrim(Setting::get('green_api_url') ?: (string) config('services.green_api.api_url', self::DEFAULT_API_URL), '/'),
+            'api_url' => $apiUrl,
+            'media_url' => rtrim(Setting::get('green_api_media_url') ?: (config('services.green_api.media_url') ?: self::mediaUrlFor($apiUrl)), '/'),
             'id_instance' => Setting::get('green_api_id_instance') ?: config('services.green_api.id_instance'),
             'token' => Setting::getSecret('green_api_token') ?: config('services.green_api.token'),
             'webhook_token' => Setting::getSecret('green_api_webhook_token') ?: config('services.green_api.webhook_token'),
@@ -57,7 +63,7 @@ class GreenApiProvider implements WhatsAppProvider
         return ['approved', 'pending'];
     }
 
-    public function send(string $to, WhatsAppTemplate $template, array $variables): string
+    public function send(string $to, WhatsAppTemplate $template, array $variables, ?array $document = null): string
     {
         $s = $this->settings();
 
@@ -65,24 +71,74 @@ class GreenApiProvider implements WhatsAppProvider
             throw new RuntimeException('Green-API is not configured.');
         }
 
+        $chatId = preg_replace('/\D+/', '', $to).'@c.us';
+        $text = mb_substr(self::render($template->body_preview, $variables), 0, self::MAX_LENGTH);
+
         try {
-            $response = Http::acceptJson()->asJson()->timeout(20)->retry(2, 800, throw: false)
-                ->post($this->url('sendMessage'), [
-                    'chatId' => preg_replace('/\D+/', '', $to).'@c.us',
-                    'message' => mb_substr(self::render($template->body_preview, $variables), 0, self::MAX_LENGTH),
-                    'linkPreview' => false,
-                ])->throw();
+            if ($document === null) {
+                return $this->sendText($chatId, $text);
+            }
+
+            // One message: the PDF with the text as its caption. Longer texts go first, then the file alone.
+            if (mb_strlen($text) <= self::MAX_CAPTION) {
+                return $this->sendFile($chatId, $document, $text);
+            }
+
+            $id = $this->sendText($chatId, $text);
+            $this->sendFile($chatId, $document, null);
+
+            return $id;
         } catch (Throwable $e) {
             throw new RuntimeException(SecretRedactor::clean($e->getMessage(), [$s['token']]), 0);
         }
+    }
 
-        $id = (string) $response->json('idMessage');
+    private function sendText(string $chatId, string $text): string
+    {
+        $response = Http::acceptJson()->asJson()->timeout(20)->retry(2, 800, throw: false)
+            ->post($this->url('sendMessage'), ['chatId' => $chatId, 'message' => $text, 'linkPreview' => false])->throw();
 
-        if ($id === '') {
+        return $this->messageId($response->json('idMessage'));
+    }
+
+    /**
+     * POST {mediaUrl}/waInstance{id}/sendFileByUpload/{token} (multipart: chatId, file, fileName, caption).
+     *
+     * @param  array{filename: string, content: string, mime: string}  $document
+     */
+    private function sendFile(string $chatId, array $document, ?string $caption): string
+    {
+        $fields = ['chatId' => $chatId, 'fileName' => $document['filename']];
+        if (filled($caption)) {
+            $fields['caption'] = $caption;
+        }
+
+        $response = Http::acceptJson()->timeout(60)
+            ->attach('file', $document['content'], $document['filename'], ['Content-Type' => $document['mime']])
+            ->post($this->url('sendFileByUpload', media: true), $fields)->throw();
+
+        return $this->messageId($response->json('idMessage'));
+    }
+
+    private function messageId(mixed $id): string
+    {
+        if ((string) $id === '') {
             throw new RuntimeException('Green-API accepted the request but returned no idMessage.');
         }
 
-        return $id;
+        return (string) $id;
+    }
+
+    /**
+     * The media host for file uploads, from the API host Green-API gives each instance
+     * ("https://7103.api.greenapi.com" → "https://7103.media.greenapi.com"); media.green-api.com otherwise.
+     */
+    public static function mediaUrlFor(string $apiUrl): string
+    {
+        $host = (string) parse_url($apiUrl, PHP_URL_HOST);
+        $media = preg_replace('/(^|\.)api\./', '$1media.', $host, 1);
+
+        return $host !== '' && $media !== $host ? str_replace($host, (string) $media, $apiUrl) : 'https://media.green-api.com';
     }
 
     public function testConnection(): array
@@ -137,10 +193,10 @@ class GreenApiProvider implements WhatsAppProvider
         return preg_replace_callback('/\{\{\s*(\d+)\s*\}\}/', fn ($m) => (string) ($variables[(int) $m[1] - 1] ?? ''), $body) ?? $body;
     }
 
-    private function url(string $method): string
+    private function url(string $method, bool $media = false): string
     {
         $s = $this->settings();
 
-        return sprintf('%s/waInstance%s/%s/%s', $s['api_url'], $s['id_instance'], $method, $s['token']);
+        return sprintf('%s/waInstance%s/%s/%s', $media ? $s['media_url'] : $s['api_url'], $s['id_instance'], $method, $s['token']);
     }
 }

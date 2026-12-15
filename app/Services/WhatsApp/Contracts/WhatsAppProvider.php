@@ -23,10 +23,13 @@ interface WhatsAppProvider
 
     /**
      * Sends the template to a number (international format, digits) and returns the provider message id.
+     * With a document (a PDF from PlatformNotification::attachment) the file goes with the message where the
+     * provider allows it: Green-API always; Meta only for templates approved with a DOCUMENT header.
      *
      * @param  list<string>  $variables  body values for {{1}}, {{2}}…
+     * @param  array{filename: string, content: string, mime: string}|null  $document
      */
-    public function send(string $to, WhatsAppTemplate $template, array $variables): string;
+    public function send(string $to, WhatsAppTemplate $template, array $variables, ?array $document = null): string;
 
     /** @return array{ok: bool, message: string} live check against the provider, no message sent */
     public function testConnection(): array;

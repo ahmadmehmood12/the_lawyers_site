@@ -99,7 +99,7 @@ class OrganizationSettingsController extends Controller
                 'due' => $due,
                 'last_sent' => $last,
                 'last_count' => $last ? NotificationDelivery::query()->where('organization_id', $organization->id)->where('event', $rule['event'].'_reminder')
-                    ->where('dedupe_key', 'like', 'reminder:'.$rule['event'].':%:'.(int) $rule['days_before'])->whereDate('sent_at', $last)->count() : 0,
+                    ->where('dedupe_key', 'like', 'reminder:'.$rule['event'].':%:'.(int) $rule['days_before'])->whereDate('sent_at', $last)->distinct()->count('subject_id') : 0, // morning + evening rows = one item
             ];
         }
 

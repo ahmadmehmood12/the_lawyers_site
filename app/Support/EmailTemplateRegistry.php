@@ -12,7 +12,7 @@ class EmailTemplateRegistry
     /** @return array<string, array{label: string, group: string, placeholders: list<string>}> */
     public static function all(): array
     {
-        $appointment = ['name', 'site', 'lawyer', 'client', 'date', 'status'];
+        $appointment = ['name', 'site', 'lawyer', 'client', 'date', 'status', 'where'];
 
         return [
             'appointment_requested' => ['label' => __('Consultation request (to lawyer)'), 'group' => __('Appointments'), 'placeholders' => $appointment],
@@ -22,8 +22,10 @@ class EmailTemplateRegistry
             'appointment_rescheduled' => ['label' => __('Appointment rescheduled'), 'group' => __('Appointments'), 'placeholders' => $appointment],
             'appointment_reschedule_requested' => ['label' => __('New time requested by client'), 'group' => __('Appointments'), 'placeholders' => $appointment],
             'appointment_cancelled' => ['label' => __('Appointment cancelled'), 'group' => __('Appointments'), 'placeholders' => $appointment],
-            'appointment_reminder' => ['label' => __('Appointment reminder'), 'group' => __('Appointments'), 'placeholders' => ['name', 'site', 'lawyer', 'client', 'date']],
-            'hearing_reminder' => ['label' => __('Hearing reminder'), 'group' => __('Court diary'), 'placeholders' => ['name', 'site', 'case', 'court', 'date', 'time']],
+            'appointment_reminder' => ['label' => __('Appointment reminder'), 'group' => __('Appointments'), 'placeholders' => ['name', 'site', 'lawyer', 'client', 'date', 'where']],
+            'hearing_reminder' => ['label' => __('Hearing reminder (to lawyer)'), 'group' => __('Court diary'), 'placeholders' => ['name', 'site', 'case', 'court', 'date', 'time']],
+            'hearing_reminder_client' => ['label' => __('Hearing reminder to client (please confirm, 7 PM day before and 7 AM on the day)'), 'group' => __('Court diary'), 'placeholders' => ['name', 'site', 'case', 'court', 'date', 'time']],
+            'daily_cause_list' => ['label' => __('Daily cause list to lawyer (7 AM)'), 'group' => __('Court diary'), 'placeholders' => ['name', 'site', 'date', 'count']],
             'hearing_update' => ['label' => __('Hearing scheduled, moved or cancelled'), 'group' => __('Court diary'), 'placeholders' => ['name', 'site']],
             'message' => ['label' => __('New message'), 'group' => __('Messages'), 'placeholders' => ['name', 'site']],
             'payment' => ['label' => __('Payment received'), 'group' => __('Billing'), 'placeholders' => ['name', 'site']],

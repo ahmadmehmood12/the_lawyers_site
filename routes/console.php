@@ -7,7 +7,11 @@ use Illuminate\Support\Facades\Schedule;
 | Scheduler (docs/Deployment/Deployment-Guide.md): run `php artisan schedule:work`
 | or a cron for `schedule:run`, plus a queue worker for notifications.
 */
+// Reminders (docs/Features/Notifications-Guide.md): 07:00 lawyers' cause list + morning reminders (clients' hearing-day
+// reminder); 19:00 clients' reminders for tomorrow ("please confirm and be on time"). Each carries its PDF.
+Schedule::command('reminders:cause-list')->dailyAt('07:00')->timezone('Asia/Karachi')->withoutOverlapping()->onOneServer();
 Schedule::command('reminders:dispatch')->dailyAt('07:00')->timezone('Asia/Karachi')->withoutOverlapping()->onOneServer();
+Schedule::command('reminders:dispatch', ['--slot' => 'evening'])->dailyAt('19:00')->timezone('Asia/Karachi')->withoutOverlapping()->onOneServer();
 Schedule::command('subscriptions:expire')->hourly()->withoutOverlapping();
 Schedule::command('subscriptions:remind')->dailyAt('10:00')->timezone('Asia/Karachi')->withoutOverlapping();
 Schedule::command('queue:prune-failed --hours=720')->daily();

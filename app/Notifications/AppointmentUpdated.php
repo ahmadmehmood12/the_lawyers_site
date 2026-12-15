@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Enums\AppointmentMode;
 use App\Models\Appointment;
+use App\Services\Pdf\NotificationPdfs;
 use Illuminate\Notifications\AnonymousNotifiable;
 
 /**
@@ -11,6 +12,7 @@ use Illuminate\Notifications\AnonymousNotifiable;
  * requested (to lawyer), booked (receipt to client), confirmed, declined, rescheduled,
  * reschedule_requested, cancelled, completed, no_show. Email uses the branded template
  * (key appointment_{change}, editable in Admin); WhatsApp uses template appointment_{change}.
+ * Both carry the appointment slip PDF; open bookings say where to go (Google Meet link or chamber address).
  */
 class AppointmentUpdated extends PlatformNotification
 {
@@ -29,6 +31,12 @@ class AppointmentUpdated extends PlatformNotification
     private function when(): string
     {
         return $this->appointment->starts_at->translatedFormat('l, d F Y, h:i A');
+    }
+
+    /** Only open bookings need directions; a declined or cancelled one does not. */
+    private function isOpen(): bool
+    {
+        return in_array($this->change, ['requested', 'booked', 'confirmed', 'rescheduled', 'reschedule_requested'], true);
     }
 
     public function content(object $notifiable): array
@@ -81,7 +89,9 @@ class AppointmentUpdated extends PlatformNotification
                 __('Date and time') => $this->when(),
                 __('Consultation type') => $a->mode === AppointmentMode::Online ? __('Online') : __('In person'),
                 __('Status') => $a->status->label(),
-                __('Meeting link') => $a->mode === AppointmentMode::Online && $a->status->value === 'confirmed' ? $a->meeting_link : null,
+                __('Google Meet link') => $a->isOnline() && $this->isOpen() && str_contains((string) $a->meeting_link, 'meet.google.com') ? $a->meeting_link : null,
+                __('Meeting link') => $a->isOnline() && $this->isOpen() && $a->meeting_link && ! str_contains($a->meeting_link, 'meet.google.com') ? $a->meeting_link : null,
+                __('Chamber address') => ! $a->isOnline() && $this->isOpen() ? $a->chamberAddress() : null,
                 __('Reason') => in_array($this->change, ['declined', 'cancelled'], true) ? $a->cancellation_reason : null,
             ],
             'action_label' => $this->forClient ? __('View my appointments') : __('Open appointments'),
@@ -94,7 +104,12 @@ class AppointmentUpdated extends PlatformNotification
     {
         $a = $this->appointment->loadMissing(['lawyer:id,name', 'client:id,name']);
 
-        return ['lawyer' => $a->lawyer->name, 'client' => $a->client?->name ?? $a->contact_name, 'date' => $this->when(), 'status' => $a->status->label()];
+        return ['lawyer' => $a->lawyer->name, 'client' => $a->client?->name ?? $a->contact_name, 'date' => $this->when(), 'status' => $a->status->label(), 'where' => $a->whereLabel()];
+    }
+
+    public function attachment(object $notifiable): ?array
+    {
+        return app(NotificationPdfs::class)->appointment($this->appointment->fresh() ?? $this->appointment, $this->forClient);
     }
 
     public function whatsAppTemplate(object $notifiable): ?array
@@ -111,7 +126,8 @@ class AppointmentUpdated extends PlatformNotification
                 $this->recipientName($notifiable),
                 $this->forClient ? $a->lawyer->name : ($a->client?->name ?? $a->contact_name),
                 $a->starts_at->format('d M Y, h:i A'),
-                $a->mode === AppointmentMode::Online ? __('Online') : __('In person'),
+                // {{4}}: online with the Meet link, or in person with the chamber address (open bookings only).
+                $this->isOpen() ? $a->whereLabel() : ($a->isOnline() ? __('Online') : __('In person')),
             ],
             'subject' => $a,
             'organization_id' => $a->organization_id,

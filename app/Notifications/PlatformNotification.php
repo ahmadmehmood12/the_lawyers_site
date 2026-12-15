@@ -42,6 +42,17 @@ abstract class PlatformNotification extends Notification implements ShouldQueue
     }
 
     /**
+     * A PDF that travels with the email and the WhatsApp message (case file, appointment slip, cause list),
+     * or null. Built only when a channel actually sends, in the recipient's locale.
+     *
+     * @return array{filename: string, content: string, mime: string}|null
+     */
+    public function attachment(object $notifiable): ?array
+    {
+        return null;
+    }
+
+    /**
      * @return list<string|class-string>
      */
     public function via(object $notifiable): array
@@ -114,7 +125,7 @@ abstract class PlatformNotification extends Notification implements ShouldQueue
             $data['outro'] = $template->outro ? array_values(array_filter(explode("\n", strtr($template->outro, $replace)))) : $data['outro'];
         }
 
-        return (new MailMessage)
+        $message = (new MailMessage)
             ->subject($data['subject'])
             ->view(['html' => 'mail.notification', 'text' => 'mail.notification-text'], [
                 ...$data,
@@ -122,6 +133,12 @@ abstract class PlatformNotification extends Notification implements ShouldQueue
                 'logo' => PublicFile::url(Setting::get('site_logo_path')),
                 'rtl' => $language === 'ur',
             ]);
+
+        if ($file = $this->attachment($notifiable)) {
+            $message->attachData($file['content'], $file['filename'], ['mime' => $file['mime']]);
+        }
+
+        return $message;
     }
 
     /**

@@ -68,7 +68,7 @@ class EmailTemplateController extends Controller
         $language = $request->query('language') === 'ur' ? 'ur' : 'en';
         $row = EmailTemplate::query()->where('key', $key)->where('language', $language)->first();
         $site = Setting::get('site_name') ?: (string) config('app.name');
-        $sample = [':name' => 'Sana Malik', ':site' => $site, ':lawyer' => 'Ayesha Siddiqui', ':client' => 'Sana Malik', ':date' => now()->addDay()->setTime(17, 30)->translatedFormat('l, d F Y, h:i A'), ':status' => __('Confirmed'), ':case' => 'Sana Malik vs. Kamran Javed', ':court' => 'Family Courts Lahore', ':time' => '10:00', ':reference' => 'FB-2026-00012', ':subject' => __('Sample subject')];
+        $sample = [':name' => 'Sana Malik', ':site' => $site, ':lawyer' => 'Ayesha Siddiqui', ':client' => 'Sana Malik', ':date' => now()->addDay()->setTime(17, 30)->translatedFormat('l, d F Y, h:i A'), ':status' => __('Confirmed'), ':case' => 'Sana Malik vs. Kamran Javed', ':court' => 'Family Courts Lahore', ':time' => '10:00', ':reference' => 'FB-2026-00012', ':subject' => __('Sample subject'), ':where' => __('Online, join: :link', ['link' => 'https://meet.google.com/abc-defg-hij']), ':count' => __(':count hearings', ['count' => 4])];
         $fill = fn (?string $text) => $text ? strtr($text, $sample) : null;
 
         return response()->view('mail.notification', [

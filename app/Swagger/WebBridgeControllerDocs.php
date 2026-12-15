@@ -8,6 +8,21 @@ namespace App\Swagger;
  * notifications and flash message as the web; see App\Support\ApiBridge). Writes answer
  * {status, message: <the web's flash message>, data: {url, route, params}}; pages answer the page data.
  *
+ * @OA\Delete(
+ *     path="/api/v1/workspace/account/google-calendar",
+ *     summary="Account Google Calendar Destroy",
+ *     description="Runs the web action GoogleCalendarController@disconnect (web route account.google-calendar.destroy) — identical validation, permissions and notifications.",
+ *     operationId="webAccountGoogleCalendarDestroyDelete",
+ *     tags={"V1 Workspace"},
+ *     security={{"sanctum": {}}},
+ *
+ *     @OA\Response(response=200, description="Success (page data, or the web's flash message + next route); files stream as application/pdf etc.", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Success"), @OA\Property(property="message", type="string"), @OA\Property(property="data", type="object"))),
+ *     @OA\Response(response=401, description="Unauthenticated"),
+ *     @OA\Response(response=403, description="Forbidden (account type, organization permission or plan)"),
+ *     @OA\Response(response=404, description="Not found / belongs to another organization"),
+ *     @OA\Response(response=422, description="Validation error or the web's error message", @OA\JsonContent(type="object", @OA\Property(property="status", type="string", example="Failed"), @OA\Property(property="message", type="string"), @OA\Property(property="errors", type="object")))
+ * )
+ *
  * @OA\Get(
  *     path="/api/v1/workspace/clients/create",
  *     summary="Clients Create",

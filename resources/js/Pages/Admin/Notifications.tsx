@@ -8,7 +8,7 @@ import { formatDateTime } from '@/lib/format';
 import { useLocale, useT } from '@/lib/i18n';
 import type { Paginated } from '@/types';
 
-type Template = { id: number; key: string; name: string; language: string; body_preview: string; variable_count: number; status: string };
+type Template = { id: number; key: string; name: string; language: string; body_preview: string; variable_count: number; header_type: string; status: string };
 
 export default function Notifications({ templates, deliveries, configured, enabled, displayName, settingsUrl, filters, totals, notificationTest }: { notificationTest: NotificationTestInfo; totals: { channel: string; status: string; total: number }[]; templates: Template[]; deliveries: Paginated<any>; configured: boolean; enabled: boolean; displayName: string; settingsUrl: string; filters: Record<string, string> }) {
     const t = useT();
@@ -22,7 +22,7 @@ export default function Notifications({ templates, deliveries, configured, enabl
             <div className="grid gap-6 xl:grid-cols-2">
                 <Card>
                     <CardHeader title={t('Message templates')} description={t('Each must be approved in Meta Business Manager before marking it approved here.')} actions={<Button size="sm" icon={<Plus className="size-4" />} onClick={() => setEditing(null)}>{t('Add')}</Button>} />
-                    <ul className="divide-y divide-navy-100 dark:divide-navy-800">{templates.map((tp) => <li key={tp.id}><button type="button" onClick={() => setEditing(tp)} className="w-full space-y-1 px-5 py-3 text-start text-sm hover:bg-navy-50 dark:hover:bg-navy-800"><p className="flex items-center justify-between gap-2"><span className="font-medium">{tp.key} <Badge>{tp.language}</Badge></span><StatusBadge value={tp.status === 'approved' ? 'approved' : tp.status} label={tp.status} /></p><p className="ltr-nums text-xs text-navy-500">{tp.name}</p><p className="text-xs" dir={tp.language === 'ur' ? 'rtl' : undefined}>{tp.body_preview}</p></button></li>)}</ul>
+                    <ul className="divide-y divide-navy-100 dark:divide-navy-800">{templates.map((tp) => <li key={tp.id}><button type="button" onClick={() => setEditing(tp)} className="w-full space-y-1 px-5 py-3 text-start text-sm hover:bg-navy-50 dark:hover:bg-navy-800"><p className="flex items-center justify-between gap-2"><span className="font-medium">{tp.key} <Badge>{tp.language}</Badge></span><StatusBadge value={tp.status === 'approved' ? 'approved' : tp.status} label={tp.status} /></p><p className="ltr-nums text-xs text-navy-500">{tp.name}{tp.header_type === 'document' && <> · {t('PDF header')}</>}</p><p className="text-xs" dir={tp.language === 'ur' ? 'rtl' : undefined}>{tp.body_preview}</p></button></li>)}</ul>
                 </Card>
                 <Card>
                     <CardHeader
@@ -49,7 +49,7 @@ export default function Notifications({ templates, deliveries, configured, enabl
 
 function TemplateDialog({ template, onClose }: { template: Template | null; onClose: () => void }) {
     const t = useT();
-    const form = useForm({ key: template?.key ?? '', name: template?.name ?? '', language: template?.language ?? 'en', body_preview: template?.body_preview ?? '', variable_count: String(template?.variable_count ?? 0), status: template?.status ?? 'pending' });
+    const form = useForm({ key: template?.key ?? '', name: template?.name ?? '', language: template?.language ?? 'en', body_preview: template?.body_preview ?? '', variable_count: String(template?.variable_count ?? 0), header_type: template?.header_type ?? 'none', status: template?.status ?? 'pending' });
     const save = () => (template ? form.put(route('admin.whatsapp-templates.update', template.id), { onSuccess: onClose }) : form.post(route('admin.whatsapp-templates.store'), { onSuccess: onClose }));
     return (
         <Modal open onClose={onClose} title={t('WhatsApp template')} footer={<><Button variant="secondary" onClick={onClose}>{t('Cancel')}</Button><Button loading={form.processing} onClick={save}>{t('Save')}</Button></>}>
@@ -60,6 +60,14 @@ function TemplateDialog({ template, onClose }: { template: Template | null; onCl
                 <Input label={t('Variables')} type="number" min={0} max={10} value={form.data.variable_count} onChange={(e) => form.setData('variable_count', e.target.value)} />
                 <Textarea wrapperClassName="sm:col-span-2" label={t('Body preview')} value={form.data.body_preview} onChange={(e) => form.setData('body_preview', e.target.value)} error={form.errors.body_preview} />
                 <Select label={t('Status')} value={form.data.status} onChange={(e) => form.setData('status', e.target.value)} options={['pending', 'approved', 'rejected', 'disabled'].map((s) => ({ value: s, label: s }))} />
+                <Select
+                    label={t('PDF attachment (Meta header)')}
+                    value={form.data.header_type}
+                    onChange={(e) => form.setData('header_type', e.target.value)}
+                    error={form.errors.header_type}
+                    options={[{ value: 'none', label: t('No header') }, { value: 'document', label: t('Document header (PDF)') }]}
+                    hint={t('Meta: choose “Document header” only if the template was approved in Meta with a DOCUMENT header; the case file, slip or cause list PDF is then sent with it. Green-API always sends the PDF.')}
+                />
             </div>
         </Modal>
     );
