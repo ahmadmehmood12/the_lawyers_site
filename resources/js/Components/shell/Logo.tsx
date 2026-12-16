@@ -10,7 +10,7 @@ import type { SharedProps } from '@/types';
  */
 export function Logo({ className, inverted, size = 'md' }: { className?: string; inverted?: boolean; size?: 'md' | 'lg' }) {
     const { app } = usePage<SharedProps>().props;
-    const name = app?.name || 'WakeelDiary';
+    const name = app?.name || 'Munsifi';
     const [first, rest] = splitBrand(name);
     const mark = size === 'lg' ? 'size-11' : 'size-8';
 

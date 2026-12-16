@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 import { useLocale, useT } from '@/lib/i18n';
 import { formatValue } from './format';
 import type { InputLine, ToolResult as Result } from './types';
+import { useSiteName } from '@/lib/brand';
 
 /**
  * Standard calculator result (App\Services\LegalTools\ResultBuilder): status banner, headline,
@@ -13,6 +14,7 @@ import type { InputLine, ToolResult as Result } from './types';
  */
 export function ToolResultView({ result, inputs, compact = false }: { result: Result; inputs?: InputLine[]; compact?: boolean }) {
     const t = useT();
+    const siteName = useSiteName();
     const { locale } = useLocale();
     const fmt = (v: unknown, f?: Parameters<typeof formatValue>[1]) => formatValue(v, f, locale, t);
     const tone = (tone: string | null) => ({ green: 'text-verdant-700 dark:text-verdant-300', gold: 'text-gold-700 dark:text-gold-300', red: 'text-red-700 dark:text-red-300' })[tone ?? ''] ?? 'text-navy-900 dark:text-white';
@@ -134,7 +136,7 @@ export function ToolResultView({ result, inputs, compact = false }: { result: Re
 
             {result.rules.length > 0 && (
                 <Card className="break-inside-avoid">
-                    <CardHeader title={<span className="inline-flex items-center gap-2"><ShieldAlert className="size-4 text-navy-400" />{t('Rules applied')}</span>} description={t('Each figure comes from a rule maintained by the Da Barrister legal team, with its source and effective date.')} />
+                    <CardHeader title={<span className="inline-flex items-center gap-2"><ShieldAlert className="size-4 text-navy-400" />{t('Rules applied')}</span>} description={t('Each figure comes from a rule maintained by the :site legal team, with its source and effective date.', { site: siteName })} />
                     <ul className="divide-y divide-navy-100 text-sm dark:divide-navy-800">
                         {result.rules.map((r) => (
                             <li key={r.id} className="px-5 py-3">

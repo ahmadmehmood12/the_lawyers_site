@@ -33,4 +33,11 @@ class PaymentReceived extends PlatformNotification
             'dedupe' => 'wa:payment:'.$this->payment->id,
         ];
     }
+
+    public function templateModels(object $notifiable): array
+    {
+        $this->payment->loadMissing(['client', 'organization']);
+
+        return array_filter(['payment' => $this->payment, 'client' => $this->payment->client, 'law_firm' => $this->payment->organization]);
+    }
 }

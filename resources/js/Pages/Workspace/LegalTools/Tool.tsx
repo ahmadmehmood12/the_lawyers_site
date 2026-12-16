@@ -11,6 +11,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import { formatDate } from '@/lib/format';
 import { postJson } from '@/lib/http';
 import { useLocale, useT } from '@/lib/i18n';
+import { useSiteName } from '@/lib/brand';
 
 type Props = {
     tool: ToolSchema;
@@ -24,6 +25,7 @@ type Response = { result?: ToolResult; inputs?: Inputs; input_summary?: InputLin
 /** One calculator (Workspace\LegalTools\LegalToolController@show). The server calculates; this page collects inputs and shows the result. */
 export default function LegalToolPage({ tool, editing, guide, saved, related }: Props) {
     const t = useT();
+    const siteName = useSiteName();
     const { locale } = useLocale();
     const [values, setValues] = useState<Inputs>(() => ({ ...tool.defaults, ...(editing?.inputs ?? {}) }));
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -107,7 +109,7 @@ export default function LegalToolPage({ tool, editing, guide, saved, related }: 
                             </div>
                             <div className="print-target">
                                 <div className="mb-4 hidden print:block">
-                                    <p className="font-serif text-2xl font-semibold">Da Barrister · {tool.name}</p>
+                                    <p className="font-serif text-2xl font-semibold">{siteName} · {tool.name}</p>
                                     <p className="text-xs text-navy-500">{formatDate(new Date().toISOString(), locale)}</p>
                                 </div>
                                 <ToolResultView result={result.result} inputs={result.summary} />
@@ -185,10 +187,11 @@ function SaveModal({ open, onClose, toolKey, toolName, inputs }: { open: boolean
 
 export function PdfModal({ open, onClose, onConfirm }: { open: boolean; onClose: () => void; onConfirm: (includePersonal: boolean) => void | Promise<void> }) {
     const t = useT();
+    const siteName = useSiteName();
     const [personal, setPersonal] = useState(false);
     const [busy, setBusy] = useState(false);
     return (
-        <Modal open={open} onClose={onClose} title={t('Download PDF')} description={t('A Da Barrister report with the inputs, result, calculation steps, rules applied and the disclaimer.')}
+        <Modal open={open} onClose={onClose} title={t('Download PDF')} description={t('A :site report with the inputs, result, calculation steps, rules applied and the disclaimer.', { site: siteName })}
             footer={<><Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button><Button loading={busy} icon={<FileDown className="size-4" />} onClick={async () => { setBusy(true); await onConfirm(personal); setBusy(false); }}>{t('Create PDF')}</Button></>}>
             <Checkbox label={t('Include names, matter reference and my name')} checked={personal} onChange={(e) => setPersonal(e.target.checked)} />
             <p className="mt-2 text-xs text-navy-500">{t('Left unticked, personal details are withheld so the PDF can be shared safely.')}</p>

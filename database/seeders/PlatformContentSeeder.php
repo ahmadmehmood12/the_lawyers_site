@@ -8,6 +8,8 @@ use App\Models\Plan;
 use App\Models\Setting;
 use App\Models\TeamDesignation;
 use App\Models\WhatsAppTemplate;
+use App\Support\Notifications\NotificationTemplateRegistry;
+use App\Support\Notifications\TemplateText;
 use Illuminate\Database\Seeder;
 
 /**
@@ -71,14 +73,20 @@ class PlatformContentSeeder extends Seeder
         ];
         foreach ($templates as $row) {
             [$key, $name, $language, $body, $vars] = $row;
-            WhatsAppTemplate::query()->firstOrCreate(['key' => $key, 'language' => $language], ['name' => $name, 'category' => 'utility', 'body_preview' => $body, 'variable_count' => $vars, 'header_type' => $row[5] ?? 'none', 'status' => 'pending']);
+            // Stored with named variables ({{recipient.name}}); {{1}}, {{2}} … is what Meta approves (variable_map keeps the order).
+            $order = NotificationTemplateRegistry::find($key)['whatsapp_order'] ?? null;
+            WhatsAppTemplate::query()->firstOrCreate(['key' => $key, 'language' => $language], [
+                'name' => $name, 'category' => 'utility', 'variable_count' => $vars, 'header_type' => $row[5] ?? 'none', 'status' => 'pending', 'is_active' => true,
+                'body_preview' => $order ? TemplateText::fromNumbered($body, $order) : $body,
+                'variable_map' => $order ? array_slice($order, 0, $vars) : null,
+            ]);
         }
 
         $notice = '<p><em>This page is a starting draft and must be reviewed by the platform’s legal counsel before launch.</em></p>';
         $pages = [
-            'about' => ['About Da Barrister', 'ہمارے بارے میں', '<p>Da Barrister is a practice-management platform built for advocates and law firms in Pakistan: a court diary that works on the phone in the court corridor, complete case files, client communication, documents, drafting and billing — with Urdu and English throughout.</p><p>For clients, it is a directory of advocates where verified credentials are clearly distinguished from self-reported information.</p>'],
+            'about' => ['About Munsifi', 'ہمارے بارے میں', '<p>Munsifi is a practice-management platform built for advocates and law firms in Pakistan: a court diary that works on the phone in the court corridor, complete case files, client communication, documents, drafting and billing — with Urdu and English throughout.</p><p>For clients, it is a directory of advocates where verified credentials are clearly distinguished from self-reported information.</p>'],
             'faqs' => ['Frequently Asked Questions', 'عمومی سوالات', '<h2>Is a “Verified” badge a guarantee?</h2><p>The badge means our verification team reviewed the advocate’s submitted Bar enrollment evidence. It is not an endorsement of competence or a guarantee of any outcome.</p><h2>Who can see my case?</h2><p>Only members of your lawyer’s chambers who are permitted to, and you — for the information your lawyer chooses to share. Private notes are never shown to clients.</p><h2>Are WhatsApp reminders automatic?</h2><p>Reminders are sent through the official WhatsApp Business API only to people who have agreed to receive them.</p>'],
-            'terms' => ['Terms of Service', 'شرائط و ضوابط', $notice.'<p>By using Da Barrister you agree to use it lawfully and to keep your credentials confidential. Information on the public site is not legal advice. Lawyers remain solely responsible for their professional work, filings and advice. Da Barrister never files documents with any court.</p>'],
+            'terms' => ['Terms of Service', 'شرائط و ضوابط', $notice.'<p>By using Munsifi you agree to use it lawfully and to keep your credentials confidential. Information on the public site is not legal advice. Lawyers remain solely responsible for their professional work, filings and advice. Munsifi never files documents with any court.</p>'],
             'privacy' => ['Privacy Policy', 'رازداری کی پالیسی', $notice.'<p>We store case and client information encrypted where sensitive and accessible only to authorized members of the relevant chambers. We do not sell personal data. WhatsApp and email messages are sent only according to your preferences and consent. You may request export or deletion of your account data; legal and financial records may be retained where the law requires.</p>'],
             'legal-resources' => ['Legal Resources', 'قانونی وسائل', '<p>Official sources for Pakistani law:</p><ul><li><a href="https://pakistancode.gov.pk">Pakistan Code</a> — federal statutes</li><li><a href="https://www.supremecourt.gov.pk">Supreme Court of Pakistan</a></li><li><a href="https://pbc.org.pk">Pakistan Bar Council</a></li></ul><p>Always verify the current text of a law from an official source.</p>'],
         ];
@@ -99,9 +107,9 @@ class PlatformContentSeeder extends Seeder
             'reviews_require_moderation' => '1',
             'site_theme' => 'white-green',
             'whatsapp_enabled' => '1',
-            'site_name' => 'Da Barrister',
+            'site_name' => 'Munsifi',
             'site_tagline' => 'Court diary, case files and verified lawyers for Pakistan.',
-            'whatsapp_display_name' => 'Da Barrister',
+            'whatsapp_display_name' => 'Munsifi',
             'whatsapp_api_version' => 'v21.0',
         ];
 

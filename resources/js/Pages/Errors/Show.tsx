@@ -26,7 +26,7 @@ function fallback(status: number) {
 export default function ErrorShow({ status, siteName }: Props) {
     const t = useT();
     const { auth, app } = usePage().props as unknown as Partial<SharedProps>;
-    const name = siteName ?? app?.name ?? 'WakeelDiary';
+    const name = siteName ?? app?.name ?? 'Munsifi';
     const { title, message } = copy[status] ?? fallback(status);
     const dashboard = auth?.user
         ? route(auth.user.account_type === 'client' ? 'portal.dashboard' : auth.user.account_type === 'platform' ? 'admin.dashboard' : 'dashboard')

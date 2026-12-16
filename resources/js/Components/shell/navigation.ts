@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-    Activity, BadgeCheck, Calculator, CalendarRange, Clapperboard, Mail, Quote, UsersRound, BarChart3, Bell, BookOpen, Briefcase, Building2, CalendarClock, CalendarDays, ClipboardList, CreditCard, FileSignature, FileText, Gavel, Heart,
+    Activity, BadgeCheck, Calculator, CalendarRange, Clapperboard, Quote, UsersRound, BarChart3, Bell, BookOpen, Briefcase, Building2, CalendarClock, CalendarDays, ClipboardList, CreditCard, FileSignature, FileText, Gavel, Heart,
     LayoutDashboard, Landmark, MapPinned, MessageSquare, Newspaper, Receipt, ScrollText, Search, Settings, ShieldCheck, Sparkles, Star, Tags, UserCog, Users, Wallet, AlertOctagon, Globe, HelpCircle, Inbox, KeyRound, Scale, Stamp,
 } from 'lucide-react';
 
@@ -108,8 +108,7 @@ export const adminNav: NavGroup[] = [
             { label: 'Plans & Subscriptions', route: 'admin.plans.index', icon: CreditCard, match: 'admin.plans.*', platform: 'billing.manage' },
             { label: 'Payment Methods', route: 'admin.payment-methods.index', icon: Landmark, match: 'admin.payment-methods.*', platform: 'billing.manage' },
             { label: 'Plan Payments', route: 'admin.payments.index', icon: Receipt, match: 'admin.payments.*', platform: 'billing.manage' },
-            { label: 'Notifications', route: 'admin.notifications.index', icon: Bell, match: 'admin.notifications.*', platform: 'settings.manage' },
-            { label: 'Email Templates', route: 'admin.email-templates.index', icon: Mail, match: 'admin.email-templates.*', platform: 'settings.manage' },
+            { label: 'Notifications', route: 'admin.notifications.index', icon: Bell, match: 'admin.notification*', platform: 'settings.manage' },
             { label: 'Roles & Permissions', route: 'admin.roles.index', icon: KeyRound, match: 'admin.roles.*', platform: 'roles.manage' },
             { label: 'Audit Log', route: 'admin.audit.index', icon: BookOpen, match: 'admin.audit.*', platform: 'audit.view' },
             { label: 'Settings', route: 'admin.settings.edit', icon: Settings, match: 'admin.settings.*', platform: 'settings.manage' },

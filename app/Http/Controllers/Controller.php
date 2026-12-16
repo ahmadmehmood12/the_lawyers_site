@@ -8,9 +8,9 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 /**
  * @OA\Info(
- *     title="Wakeel Diary API",
+ *     title="Munsifi API",
  *     version="1.0",
- *     description="REST API for the Wakeel Diary mobile apps (clients, lawyers, law firms). Every endpoint calls the same services, policies and notifications as the web app. Authenticate with POST /api/v1/auth/login and send the token as `Authorization: Bearer <token>`."
+ *     description="REST API for the Munsifi mobile apps (clients, lawyers, law firms). Every endpoint calls the same services, policies and notifications as the web app. Authenticate with POST /api/v1/auth/login and send the token as `Authorization: Bearer <token>`."
  * )
  *
  * @OA\Server(url="/", description="This server")

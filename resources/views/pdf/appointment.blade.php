@@ -30,7 +30,7 @@
     @if ($a->meeting_link)
         <div class="note">
             <div class="small muted">{{ str_contains($a->meeting_link, 'meet.google.com') ? __('Google Meet link') : __('Meeting link') }}</div>
-            <div class="bold"><a href="{{ $a->meeting_link }}" style="color: #0f1e36">{{ $a->meeting_link }}</a></div>
+            <div class="bold"><a href="{{ $a->meeting_link }}" style="color: {{ $brand['ink'] }}">{{ $a->meeting_link }}</a></div>
             <div class="small" style="margin-top: 1.5mm">{{ __('Open the link a few minutes before the start time. Use the same email address the invitation was sent to, so you can join directly.') }}</div>
         </div>
     @else

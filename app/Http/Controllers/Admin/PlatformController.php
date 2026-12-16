@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PlanFeature;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
-use App\Models\NotificationDelivery;
 use App\Models\Plan;
 use App\Models\Setting;
 use App\Models\Subscription;
@@ -35,7 +34,7 @@ use Inertia\Response;
 class PlatformController extends Controller
 {
     /** Keys editable from Admin → Settings. Secret values are never returned to the browser. */
-    public const SETTINGS = ['default_plan', 'support_email', 'ai_enabled', 'ai_redact_personal_data', 'reviews_require_moderation', 'site_theme'];
+    public const SETTINGS = ['default_plan', 'support_email', 'ai_enabled', 'ai_redact_personal_data', 'reviews_require_moderation'];
 
     public function plans(): Response
     {
@@ -73,41 +72,6 @@ class PlatformController extends Controller
         return back()->with('success', __('Plan saved.'));
     }
 
-    public function notifications(Request $request): Response
-    {
-        return Inertia::render('Admin/Notifications', [
-            'templates' => WhatsAppTemplate::query()->orderBy('key')->orderBy('language')->get(),
-            'deliveries' => NotificationDelivery::query()->where('channel', '!=', 'in_app')
-                ->when($request->string('status')->toString(), fn ($q, $s) => $q->where('status', $s))
-                ->when($request->string('channel')->toString(), fn ($q, $c) => $q->where('channel', $c))
-                ->when($request->string('event')->trim()->toString(), fn ($q, $e) => $q->where('event', 'like', "%{$e}%"))
-                ->latest('id')->paginate(30)->withQueryString()
-                ->through(fn ($d) => ['id' => $d->id, 'channel' => $d->channel->value, 'event' => $d->event, 'recipient' => substr($d->recipient, 0, 5).'••••'.substr($d->recipient, -2), 'template' => $d->template, 'status' => $d->status->value, 'attempts' => $d->attempts, 'error' => $d->error, 'created_at' => $d->created_at->toIso8601String()]),
-            'configured' => app(WhatsAppClient::class)->isConfigured(),
-            'enabled' => app(WhatsAppClient::class)->isEnabled(),
-            'displayName' => app(WhatsAppClient::class)->displayName(),
-            'settingsUrl' => route('admin.settings.edit'),
-            'filters' => $request->only(['status', 'channel', 'event']),
-            'notificationTest' => app(NotificationTester::class)->adminPayload($request->user()),
-            // Totals per channel and status for the log header (email + WhatsApp; in-app excluded).
-            'totals' => NotificationDelivery::query()->where('channel', '!=', 'in_app')->selectRaw('channel, status, count(*) as total')->groupBy('channel', 'status')->get()
-                ->map(fn ($r) => ['channel' => $r->channel instanceof \BackedEnum ? $r->channel->value : $r->channel, 'status' => $r->status instanceof \BackedEnum ? $r->status->value : $r->status, 'total' => (int) $r->total]),
-        ]);
-    }
-
-    public function saveWhatsAppTemplate(Request $request, ?WhatsAppTemplate $template = null): RedirectResponse
-    {
-        $validated = $request->validate([
-            'key' => ['required', 'alpha_dash', 'max:60'], 'name' => ['required', 'string', 'max:120'], 'language' => ['required', Rule::in(['en', 'ur'])],
-            'body_preview' => ['required', 'string', 'max:1024'], 'variable_count' => ['required', 'integer', 'between:0,10'],
-            'header_type' => ['required', Rule::in(['none', WhatsAppTemplate::HeaderDocument])],
-            'status' => ['required', Rule::in(['pending', 'approved', 'rejected', 'disabled'])],
-        ]);
-        ($template ?? new WhatsAppTemplate)->fill([...$validated, 'category' => 'utility'])->save();
-
-        return back()->with('success', __('WhatsApp template saved.'));
-    }
-
     public function settings(Request $request): Response
     {
         return Inertia::render('Admin/Settings', [
@@ -117,6 +81,7 @@ class PlatformController extends Controller
             'notificationTest' => app(NotificationTester::class)->adminPayload($request->user()),
             'mail' => app(MailSettings::class)->values(),
             'branding' => $this->brandingSettings(),
+            'brandColors' => BrandColorController::payload(),
             'authMedia' => self::authMedia(),
             'google' => $this->googleSettings(),
             'mobileApp' => app(MobileAppConfig::class)->adminPayload(),
@@ -620,7 +585,6 @@ class PlatformController extends Controller
             'default_plan' => ['required', 'exists:plans,slug'], 'support_email' => ['required', 'email'],
             'ai_enabled' => ['required', Rule::in(['0', '1'])], 'ai_redact_personal_data' => ['required', Rule::in(['0', '1'])],
             'reviews_require_moderation' => ['required', Rule::in(['0', '1'])],
-            'site_theme' => ['required', Rule::in(['navy-gold', 'white-green'])],
         ]);
         foreach ($validated as $key => $value) {
             Setting::put($key, (string) $value);

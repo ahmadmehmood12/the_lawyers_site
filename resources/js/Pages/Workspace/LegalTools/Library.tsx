@@ -7,6 +7,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import { cn } from '@/lib/cn';
 import { useT } from '@/lib/i18n';
 import type { Paginated } from '@/types';
+import { useSiteName } from '@/lib/brand';
 
 type Act = { slug: string; title: string; title_en: string; short_title: string | null; year: number | null; jurisdiction_label: string; category: string; category_label: string; description: string | null; sections_count: number };
 export type SectionItem = { id: number; number: string; heading: string; excerpt: string; act: { slug: string; title: string; short_title: string | null; year: number | null } | null };
@@ -16,6 +17,7 @@ type Props = { acts: Act[]; guides: { slug: string; title: string; summary: stri
 /** Statute library and practice guides (Workspace\LegalTools\LegalLibraryController@library). */
 export default function Library({ acts, guides, sections, filters, categories, recentSections }: Props) {
     const t = useT();
+    const siteName = useSiteName();
     const [q, setQ] = useState(filters.q ?? '');
     const apply = (next: Partial<Filters>) => router.get(route('legal-tools.library'), Object.fromEntries(Object.entries({ ...filters, ...next }).filter(([, v]) => v)), { preserveState: true, preserveScroll: true });
     const submit = (e: FormEvent) => { e.preventDefault(); apply({ q: q.trim() || null }); };
@@ -47,7 +49,7 @@ export default function Library({ acts, guides, sections, filters, categories, r
             <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
                 <section>
                     <h2 className="mb-3 font-serif text-xl font-semibold">{t('Statutes')}</h2>
-                    {acts.length === 0 ? <Card><EmptyState icon={<LibraryIcon className="size-5" />} title={t('No statutes published yet')} description={t('The Da Barrister legal team publishes statutes after review.')} /></Card> : (
+                    {acts.length === 0 ? <Card><EmptyState icon={<LibraryIcon className="size-5" />} title={t('No statutes published yet')} description={t('The :site legal team publishes statutes after review.', { site: siteName })} /></Card> : (
                         <div className="grid gap-4 sm:grid-cols-2">
                             {acts.map((act) => (
                                 <Link key={act.slug} href={route('legal-tools.acts.show', act.slug)} className="group flex flex-col rounded-card border border-navy-100 bg-white p-5 transition hover:border-navy-300 hover:shadow-card dark:border-navy-800 dark:bg-navy-900">

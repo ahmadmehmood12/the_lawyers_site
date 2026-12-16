@@ -1,3 +1,4 @@
+import { type BrandColorsInfo, BrandColorsCard } from '@/Components/domain/BrandColorsCard';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { TypographySettings, type TypographyPayload } from '@/Components/domain/TypographySettings';
 import { type NotificationTestInfo } from '@/Components/domain/NotificationTestPanel';
@@ -34,7 +35,7 @@ type MobileApp = {
     force_update: boolean; maintenance: boolean; maintenance_message: string;
 };
 
-export default function Settings({ settings, plans, env, whatsapp, notificationTest, mail, branding, authMedia, google, mobileApp, typography }: { settings: Record<string, string | null>; plans: SelectOption[]; env: Record<string, string | boolean>; whatsapp: WhatsAppSettings; notificationTest: NotificationTestInfo; mail: MailSettings; branding: Branding; authMedia: AuthMedia; google: GoogleSettings; mobileApp: MobileApp; typography: TypographyPayload }) {
+export default function Settings({ settings, plans, env, whatsapp, notificationTest, mail, branding, authMedia, google, mobileApp, typography, brandColors }: { brandColors: BrandColorsInfo; settings: Record<string, string | null>; plans: SelectOption[]; env: Record<string, string | boolean>; whatsapp: WhatsAppSettings; notificationTest: NotificationTestInfo; mail: MailSettings; branding: Branding; authMedia: AuthMedia; google: GoogleSettings; mobileApp: MobileApp; typography: TypographyPayload }) {
     const t = useT();
     const { auth } = usePage<SharedProps>().props;
     const brand = useForm<{ site_name: string; site_tagline: string; logo: File | null; favicon: File | null; remove_logo: boolean; remove_favicon: boolean; contact_email: string; contact_phone: string; contact_address: string } & Record<`social_${keyof Branding['social']}`, string>>({
@@ -97,12 +98,8 @@ export default function Settings({ settings, plans, env, whatsapp, notificationT
         { key: 'x', label: 'X (Twitter)', placeholder: 'https://x.com/…' },
         { key: 'whatsapp', label: 'WhatsApp', placeholder: 'https://wa.me/92…' },
     ];
-    const form = useForm({ default_plan: settings.default_plan ?? 'basic', support_email: settings.support_email ?? '', ai_enabled: settings.ai_enabled ?? '0', ai_redact_personal_data: settings.ai_redact_personal_data ?? '1', reviews_require_moderation: settings.reviews_require_moderation ?? '1', site_theme: settings.site_theme ?? 'navy-gold' });
+    const form = useForm({ default_plan: settings.default_plan ?? 'basic', support_email: settings.support_email ?? '', ai_enabled: settings.ai_enabled ?? '0', ai_redact_personal_data: settings.ai_redact_personal_data ?? '1', reviews_require_moderation: settings.reviews_require_moderation ?? '1' });
     const yesNo = [{ value: '1', label: t('Yes') }, { value: '0', label: t('No') }];
-    const themes = [
-        { value: 'navy-gold', label: t('Navy & gold'), hint: t('Classic authority palette (default).'), swatches: ['#0f1e36', '#cfa33b', '#faf8f3'] },
-        { value: 'white-green', label: t('White & green'), hint: t('White paper, deep legal green and gold.'), swatches: ['#0f2c1e', '#cfa33b', '#ffffff'] },
-    ];
     const settingsTabs = [
         { key: 'general', label: t('General') },
         { key: 'branding', label: t('Branding & contact') },
@@ -132,27 +129,6 @@ export default function Settings({ settings, plans, env, whatsapp, notificationT
                 <Card>
                     <CardHeader title={t('General')} />
                     <CardBody className="space-y-4">
-                        <div className="space-y-2">
-                            <p className="text-sm font-medium text-navy-800 dark:text-navy-200">{t('Site theme')}</p>
-                            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t('Site theme')}>
-                                {themes.map((theme) => (
-                                    <button
-                                        key={theme.value}
-                                        type="button"
-                                        role="radio"
-                                        aria-checked={form.data.site_theme === theme.value}
-                                        onClick={() => form.setData('site_theme', theme.value)}
-                                        className={`rounded-lg border p-3 text-start transition-colors ${form.data.site_theme === theme.value ? 'border-navy-900 ring-1 ring-navy-900 dark:border-gold-500 dark:ring-gold-500' : 'border-navy-100 hover:border-navy-300 dark:border-navy-700'}`}
-                                    >
-                                        <span className="flex gap-1" aria-hidden>
-                                            {theme.swatches.map((color) => <span key={color} className="size-5 rounded-full border border-black/10" style={{ backgroundColor: color }} />)}
-                                        </span>
-                                        <span className="mt-2 block text-sm font-semibold">{theme.label}</span>
-                                        <span className="block text-xs text-navy-500 dark:text-navy-400">{theme.hint}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
                         <Select label={t('Plan for new organizations')} value={form.data.default_plan} onChange={(e) => form.setData('default_plan', e.target.value)} options={plans} />
                         <Input label={t('Support email')} type="email" value={form.data.support_email} onChange={(e) => form.setData('support_email', e.target.value)} error={form.errors.support_email} />
                         <Select label={t('Enable AI assistant')} value={form.data.ai_enabled} onChange={(e) => form.setData('ai_enabled', e.target.value)} options={yesNo} hint={env.ai ? undefined : t('No AI provider key is configured on the server.')} />
@@ -169,6 +145,7 @@ export default function Settings({ settings, plans, env, whatsapp, notificationT
             )}
             {tab === 'branding' && (
                 <div className="grid gap-6">
+                <BrandColorsCard info={brandColors} />
                 <Card>
                     <CardHeader title={t('Branding and social links')} description={t('The site name, logo and favicon appear in the header, footer, emails and WhatsApp alerts. Social links show in the footer only when filled.')} />
                     <CardBody className="space-y-5">
@@ -344,7 +321,7 @@ export default function Settings({ settings, plans, env, whatsapp, notificationT
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Select label={t('Force update below minimum')} value={appForm.data.app_force_update} onChange={(e) => appForm.setData('app_force_update', e.target.value)} options={yesNo} hint={t('Block older versions until the user updates.')} />
                             <Select label={t('Maintenance mode')} value={appForm.data.app_maintenance} onChange={(e) => appForm.setData('app_maintenance', e.target.value)} options={yesNo} hint={t('Show a maintenance screen in the app.')} />
-                            <Textarea wrapperClassName="sm:col-span-2" label={t('Maintenance message')} rows={2} value={appForm.data.app_maintenance_message} onChange={(e) => appForm.setData('app_maintenance_message', e.target.value)} error={appForm.errors.app_maintenance_message} maxLength={255} placeholder={t('We are upgrading Wakeel Diary. Please check back shortly.')} />
+                            <Textarea wrapperClassName="sm:col-span-2" label={t('Maintenance message')} rows={2} value={appForm.data.app_maintenance_message} onChange={(e) => appForm.setData('app_maintenance_message', e.target.value)} error={appForm.errors.app_maintenance_message} maxLength={255} placeholder={t('We are upgrading Munsifi. Please check back shortly.')} />
                         </div>
 
                         <Button loading={appForm.processing} onClick={() => appForm.post(route('admin.mobile-app-settings.update'), { preserveScroll: true, forceFormData: true, onSuccess: () => appForm.reset('icon', 'remove_icon', 'fcm_credentials_json', 'clear_fcm_credentials') })}>{t('Save mobile app')}</Button>

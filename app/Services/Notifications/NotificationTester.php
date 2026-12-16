@@ -14,6 +14,9 @@ use App\Services\Mail\MailSettings;
 use App\Services\Mobile\MobileAppConfig;
 use App\Services\WhatsApp\SecretRedactor;
 use App\Services\WhatsApp\WhatsAppClient;
+use App\Support\Notifications\NotificationPlaceholders;
+use App\Support\Notifications\NotificationTemplateRegistry;
+use App\Support\Notifications\TemplateText;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Throwable;
@@ -55,11 +58,13 @@ class NotificationTester
     /**
      * One message through one WhatsApp provider (active or not), to a number the admin typed.
      * Without a template: Green-API sends a plain test text; Meta sends its built-in "hello_world"
-     * template, because Meta only allows approved templates for business-initiated messages.
+     * template, because Meta only allows approved templates for business-initiated messages. $variables
+     * (in Meta's order) come from the template editor's sample values.
      *
+     * @param  list<string>|null  $variables
      * @return array{ok: bool, message: string}
      */
-    public function whatsApp(User $admin, string $providerKey, string $phone, ?WhatsAppTemplate $template = null): array
+    public function whatsApp(User $admin, string $providerKey, string $phone, ?WhatsAppTemplate $template = null, ?array $variables = null): array
     {
         $provider = $this->whatsApp->provider($providerKey);
         $to = self::normalizePhone($phone);
@@ -73,9 +78,17 @@ class NotificationTester
         }
 
         $template ??= $this->defaultTemplate($providerKey);
+
+        // Named bodies ({{client.name}}): sample values in Meta's order, sent in the numbered form providers expect.
+        if ($template->usesNamedPlaceholders()) {
+            $map = $template->variable_map ?: TemplateText::keys($template->body_preview);
+            $samples = [...NotificationPlaceholders::samples(NotificationTemplateRegistry::find($template->key)['groups'] ?? ['recipient', 'platform']), 'recipient.name' => (string) $admin->name];
+            $variables ??= array_map(fn (string $v) => $v === '' ? '-' : $v, TemplateText::orderedValues($map, $samples));
+            $template = (clone $template)->forceFill(['body_preview' => TemplateText::numbered($template->body_preview, $map), 'variable_count' => count($map)]);
+        }
         // {{1}} is the recipient's name in every template; the rest are visible sample values.
         $count = (int) $template->variable_count;
-        $variables = $count > 0 ? array_map(fn (int $n) => $n === 1 ? (string) $admin->name : "[sample {$n}]", range(1, $count)) : [];
+        $variables ??= $count > 0 ? array_map(fn (int $n) => $n === 1 ? (string) $admin->name : "[sample {$n}]", range(1, $count)) : [];
 
         $delivery = NotificationDelivery::query()->create([
             'channel' => NotificationChannel::WhatsApp, 'provider' => $provider->key(), 'event' => 'test', 'user_id' => $admin->id,

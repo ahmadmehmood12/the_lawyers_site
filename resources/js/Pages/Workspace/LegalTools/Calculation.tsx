@@ -9,6 +9,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import { formatDateTime } from '@/lib/format';
 import { useLocale, useT } from '@/lib/i18n';
 import { PdfModal } from './Tool';
+import { useSiteName } from '@/lib/brand';
 
 type Props = {
     calculation: { id: number; tool: string; tool_name: string; title: string; reference: string | null; status: string; inputs: Inputs; input_summary: InputLine[]; result: ToolResult; created_at: string; updated_at: string };
@@ -18,6 +19,7 @@ type Props = {
 /** One saved calculation (Workspace\LegalTools\SavedCalculationController@show). */
 export default function CalculationPage({ calculation, tool }: Props) {
     const t = useT();
+    const siteName = useSiteName();
     const { locale } = useLocale();
     const [renaming, setRenaming] = useState(false);
     const [pdfOpen, setPdfOpen] = useState(false);
@@ -41,7 +43,7 @@ export default function CalculationPage({ calculation, tool }: Props) {
 
             <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
                 <div className="print-target">
-                    <div className="mb-4 hidden print:block"><p className="font-serif text-2xl font-semibold">Da Barrister · {calculation.title}</p><p className="text-xs text-navy-500">{tool.name}</p></div>
+                    <div className="mb-4 hidden print:block"><p className="font-serif text-2xl font-semibold">{siteName} · {calculation.title}</p><p className="text-xs text-navy-500">{tool.name}</p></div>
                     <ToolResultView result={calculation.result} inputs={calculation.input_summary} />
                 </div>
                 <aside className="no-print space-y-4">

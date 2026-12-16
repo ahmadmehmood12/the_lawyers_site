@@ -15,11 +15,11 @@
         <div style="font-size: 12pt; margin-top: 2mm" class="gold bold">{{ $date->translatedFormat('l, d F Y') }}</div>
     </td>
     <td style="width: 2%; border: none"></td>
-    <td class="statcell"><div style="font-size: 18pt; font-weight: bold; color: #0f1e36">{{ $hearingCount }}</div><div style="font-size: 7pt; color: #5b6b85; letter-spacing: 0.8pt">{{ __('Hearings') }}</div></td>
+    <td class="statcell"><div style="font-size: 18pt; font-weight: bold; color: {{ $brand['ink'] }}">{{ $hearingCount }}</div><div style="font-size: 7pt; color: {{ $brand['muted'] }}; letter-spacing: 0.8pt">{{ __('Hearings') }}</div></td>
     <td style="width: 2%; border: none"></td>
-    <td class="statcell"><div style="font-size: 18pt; font-weight: bold; color: #0f1e36">{{ $courts->count() }}</div><div style="font-size: 7pt; color: #5b6b85; letter-spacing: 0.8pt">{{ __('Courts') }}</div></td>
+    <td class="statcell"><div style="font-size: 18pt; font-weight: bold; color: {{ $brand['ink'] }}">{{ $courts->count() }}</div><div style="font-size: 7pt; color: {{ $brand['muted'] }}; letter-spacing: 0.8pt">{{ __('Courts') }}</div></td>
     <td style="width: 2%; border: none"></td>
-    <td class="statcell"><div style="font-size: 18pt; font-weight: bold; color: #0f1e36">{{ $appointments->count() }}</div><div style="font-size: 7pt; color: #5b6b85; letter-spacing: 0.8pt">{{ __('Appointments') }}</div></td>
+    <td class="statcell"><div style="font-size: 18pt; font-weight: bold; color: {{ $brand['ink'] }}">{{ $appointments->count() }}</div><div style="font-size: 7pt; color: {{ $brand['muted'] }}; letter-spacing: 0.8pt">{{ __('Appointments') }}</div></td>
 </tr></table>
 
 @if ($hearingCount === 0)

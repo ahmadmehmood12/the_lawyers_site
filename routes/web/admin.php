@@ -3,14 +3,15 @@
 use App\Http\Controllers\Account\GoogleCalendarController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AppointmentOverviewController;
+use App\Http\Controllers\Admin\BrandColorController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\CourtCalendarController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\EmailTemplateController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\JudgeTransferController;
 use App\Http\Controllers\Admin\LegalFormTemplateController;
 use App\Http\Controllers\Admin\LegalTools\LegalContentController;
+use App\Http\Controllers\Admin\NotificationTemplateController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PlatformController;
@@ -162,13 +163,20 @@ Route::middleware(['auth', 'verified', 'account:platform'])->prefix('admin')->na
     });
 
     Route::middleware('permission:settings.manage')->group(function () {
-        Route::get('notifications', [PlatformController::class, 'notifications'])->name('notifications.index');
-        Route::post('whatsapp-templates', [PlatformController::class, 'saveWhatsAppTemplate'])->name('whatsapp-templates.store');
-        Route::put('whatsapp-templates/{template}', [PlatformController::class, 'saveWhatsAppTemplate'])->name('whatsapp-templates.update');
-        Route::get('email-templates', [EmailTemplateController::class, 'index'])->name('email-templates.index');
-        Route::put('email-templates/{key}', [EmailTemplateController::class, 'save'])->name('email-templates.save');
-        Route::delete('email-templates/{key}/{language}', [EmailTemplateController::class, 'reset'])->whereIn('language', ['en', 'ur'])->name('email-templates.reset');
-        Route::get('email-templates/{key}/preview', [EmailTemplateController::class, 'preview'])->name('email-templates.preview');
+        // Notifications (docs/Features/Notification-Templates.md): templates per channel, delivery log, tests.
+        Route::get('notifications', [NotificationTemplateController::class, 'index'])->name('notifications.index');
+        Route::get('email-templates', fn () => redirect()->route('admin.notifications.index', ['tab' => 'email']))->name('email-templates.index');
+        Route::prefix('notifications/templates/{channel}')->whereIn('channel', ['email', 'whatsapp', 'push', 'in_app'])->name('notification-templates.')->group(function () {
+            Route::get('create', [NotificationTemplateController::class, 'create'])->name('create');
+            Route::post('/', [NotificationTemplateController::class, 'store'])->name('store');
+            Route::post('preview', [NotificationTemplateController::class, 'preview'])->middleware('throttle:120,1')->name('preview');
+            Route::post('test', [NotificationTemplateController::class, 'test'])->middleware('throttle:6,1')->name('test');
+            Route::get('{template}/edit', [NotificationTemplateController::class, 'edit'])->whereNumber('template')->name('edit');
+            Route::put('{template}', [NotificationTemplateController::class, 'update'])->whereNumber('template')->name('update');
+            Route::post('{template}/duplicate', [NotificationTemplateController::class, 'duplicate'])->whereNumber('template')->name('duplicate');
+            Route::patch('{template}/status', [NotificationTemplateController::class, 'status'])->whereNumber('template')->name('status');
+            Route::delete('{template}', [NotificationTemplateController::class, 'destroy'])->whereNumber('template')->name('destroy');
+        });
         Route::get('settings', [PlatformController::class, 'settings'])->name('settings.edit');
         Route::put('settings', [PlatformController::class, 'saveSettings'])->name('settings.update');
         Route::put('settings/whatsapp', [PlatformController::class, 'saveWhatsAppSettings'])->name('whatsapp-settings.update');
@@ -178,6 +186,9 @@ Route::middleware(['auth', 'verified', 'account:platform'])->prefix('admin')->na
         Route::put('settings/mail', [PlatformController::class, 'saveMailSettings'])->name('mail-settings.update');
         Route::post('settings/mail/test', [PlatformController::class, 'sendTestMail'])->middleware('throttle:6,1')->name('mail-settings.test');
         Route::post('settings/branding', [PlatformController::class, 'saveBrandingSettings'])->name('branding-settings.update');
+        Route::put('settings/brand-colors', [BrandColorController::class, 'update'])->name('brand-colors.update');
+        Route::get('settings/brand-colors/preview', [BrandColorController::class, 'preview'])->middleware('throttle:120,1')->name('brand-colors.preview');
+        Route::get('settings/brand-colors/email-preview', [BrandColorController::class, 'emailPreview'])->middleware('throttle:120,1')->name('brand-colors.email-preview');
         Route::post('settings/auth-media', [PlatformController::class, 'saveAuthMediaSettings'])->name('auth-media-settings.update');
         Route::put('settings/google', [PlatformController::class, 'saveGoogleSettings'])->name('google-settings.update');
         Route::put('settings/google-calendar', [PlatformController::class, 'saveGoogleCalendarSettings'])->name('google-calendar-settings.update');

@@ -145,3 +145,50 @@ export const darkColors: ThemeColors = {
   overlay: 'rgba(0,0,0,0.6)',
   shadow: black,
 };
+
+type Scale = Record<string, string>;
+
+/**
+ * Light and dark colours built from the server's brand palette (GET /api/app/config → site.brand), so the
+ * app follows the colours the admin publishes. Roles mirror lightColors / darkColors above, which stay
+ * as the fallback while the config loads or when offline.
+ */
+export function buildThemeColors(brand: { primary_scale: Scale; accent_scale: Scale } | null | undefined): { light: ThemeColors; dark: ThemeColors } {
+  const p = brand?.primary_scale;
+  const a = brand?.accent_scale;
+  if (!p?.['900'] || !p['50'] || !a?.['600']) {
+    return { light: lightColors, dark: darkColors };
+  }
+  const light: ThemeColors = {
+    ...lightColors,
+    surfaceAlt: p['50'],
+    surfaceInverse: p['900'],
+    border: p['100'],
+    borderStrong: p['200'],
+    text: p['900'],
+    textMuted: p['600'],
+    textFaint: p['400'],
+    primary: p['900'],
+    primarySoft: p['50'],
+    accent: a['600'],
+    accentSoft: a['50'],
+    accentText: a['700'] ?? a['600'],
+    shadow: p['950'] ?? p['900'],
+  };
+  const dark: ThemeColors = {
+    ...darkColors,
+    bg: p['950'] ?? p['900'],
+    surface: p['900'],
+    surfaceAlt: p['800'],
+    border: p['800'],
+    borderStrong: p['700'],
+    text: p['50'],
+    textMuted: p['200'],
+    textFaint: p['300'],
+    textInverse: p['950'] ?? p['900'],
+    primaryText: p['900'],
+    accent: a['300'] ?? a['400'],
+    accentText: a['200'] ?? a['300'],
+  };
+  return { light, dark };
+}

@@ -1,18 +1,20 @@
 @php
     try {
         $siteName = \App\Models\Setting::get('site_name') ?: config('app.name');
-        $theme = \App\Models\Setting::get('site_theme', 'navy-gold');
+        $palette = \App\Services\Branding\BrandPalette::current();
     } catch (\Throwable) {
         $siteName = config('app.name');
-        $theme = 'navy-gold';
+        $palette = \App\Services\Branding\BrandPalette::make('navy-gold');
     }
-    $green = $theme === 'white-green';
-    $ink = $green ? '#0f2c1e' : '#0f1e36';
-    $accent = $green ? '#b8892b' : '#cfa33b';
-    $paper = $green ? '#ffffff' : '#faf8f3';
-    $night = $green ? '#081a11' : '#091325';
-    $nightPanel = $green ? '#0f2c1e' : '#0f1e36';
-    $nightRule = $green ? '#193426' : '#1b2b45';
+    // Brand palette from Admin, Settings, Branding (App\Services\Branding\BrandPalette).
+    $navy = $palette->primaryScale();
+    $gold = $palette->accentScale();
+    $ink = $navy[900];
+    $accent = $gold[400];
+    $paper = $palette->surfaces()['ivory'];
+    $night = $navy[950];
+    $nightPanel = $navy[900];
+    $nightRule = $navy[800];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ur' ? 'rtl' : 'ltr' }}">

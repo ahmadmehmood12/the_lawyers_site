@@ -51,7 +51,7 @@ export function SplashScreen({ config, loading, error, onRetry, onFinish }: Prop
           <View style={styles.mark}>
             <Image source={config?.icon_url || config?.site.logo_url ? { uri: (config.icon_url || config.site.logo_url)! } : require('../../../assets/splash-icon.png')} style={styles.logo} resizeMode="contain" />
           </View>
-          <Txt variant="display" center style={styles.name}>{config?.app_name || config?.site.name || 'Wakeel Diary'}</Txt>
+          <Txt variant="display" center style={styles.name}>{config?.app_name || config?.site.name || 'Munsifi'}</Txt>
           <Txt variant="label" center style={styles.tagline}>{(config?.site.tagline || 'Your legal practice · in your pocket').toUpperCase()}</Txt>
         </Animated.View>
 

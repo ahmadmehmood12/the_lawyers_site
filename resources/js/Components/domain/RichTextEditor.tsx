@@ -7,12 +7,12 @@ import StarterKit from '@tiptap/starter-kit';
 import {
     AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Columns3, Heading1, Heading2, Heading3, Italic, List, ListOrdered, Minus, Pilcrow, Quote, Redo2, Rows3, Scissors, Strikethrough, Table, Trash2, Underline, Undo2,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { MutableRefObject, ReactNode } from 'react';
 import { useEffect } from 'react';
 import { cn } from '@/lib/cn';
 import { useT } from '@/lib/i18n';
 
-type Props = { value: string; onChange: (html: string) => void; dir?: 'ltr' | 'rtl'; placeholders?: { key: string; label: string }[]; readOnly?: boolean; minHeight?: string; emptyHint?: string; /** Inside dialogs: shorter, toolbar pinned to the top of the dialog. */ compact?: boolean };
+type Props = { value: string; onChange: (html: string) => void; dir?: 'ltr' | 'rtl'; placeholders?: { key: string; label: string }[]; readOnly?: boolean; minHeight?: string; emptyHint?: string; /** Inside dialogs: shorter, toolbar pinned to the top of the dialog. */ compact?: boolean; /** Filled with a function that inserts a placeholder chip at the cursor (used by PlaceholderPicker). */ insertRef?: MutableRefObject<((key: string) => void) | null> };
 
 /** {{client_name}} style merge fields: one atomic chip, stored as <span class="placeholder">{{key}}</span>. */
 const PlaceholderToken = Node.create({
@@ -54,7 +54,7 @@ const PageBreak = Node.create({
  * App\Support\HtmlSanitizer cleans on every save (only text-align survives as inline style).
  * See docs/Features/Rich-Text-Editor.md.
  */
-export function RichTextEditor({ value, onChange, dir = 'ltr', placeholders = [], readOnly, minHeight: minHeightProp, emptyHint, compact = false }: Props) {
+export function RichTextEditor({ value, onChange, dir = 'ltr', placeholders = [], readOnly, minHeight: minHeightProp, emptyHint, compact = false, insertRef }: Props) {
     const t = useT();
     const minHeight = minHeightProp ?? (compact ? '320px' : '60vh');
     const editor = useEditor({
@@ -89,6 +89,14 @@ export function RichTextEditor({ value, onChange, dir = 'ltr', placeholders = []
             editor.commands.setContent(value || '', { emitUpdate: false });
         }
     }, [value, editor]);
+
+    useEffect(() => {
+        if (!insertRef) return;
+        insertRef.current = editor ? (key: string) => editor.chain().focus().insertContent([{ type: 'placeholderToken', attrs: { key } }, { type: 'text', text: ' ' }]).run() : null;
+        return () => {
+            insertRef.current = null;
+        };
+    }, [editor, insertRef]);
 
     useEffect(() => {
         editor?.setEditable(!readOnly);

@@ -193,7 +193,7 @@ class Typography
 
         foreach ([':wght@400;500;600;700', ':wght@400;700', ''] as $axis) {
             try {
-                $response = Http::timeout(8)->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; WakeelDiary font check)'])->get(self::googleUrl([$name.$axis]));
+                $response = Http::timeout(8)->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; Munsifi font check)'])->get(self::googleUrl([$name.$axis]));
             } catch (Throwable) {
                 return null;
             }

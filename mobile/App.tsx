@@ -49,14 +49,14 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <ThemeProvider>
-          <AppConfigProvider>
+        <AppConfigProvider>
+          <ThemeProvider>
             <AuthProvider>
               <ThemedStatusBar />
               <RootNavigator />
             </AuthProvider>
-          </AppConfigProvider>
-        </ThemeProvider>
+          </ThemeProvider>
+        </AppConfigProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

@@ -174,7 +174,7 @@ export function LegalLibraryScreen() {
             ) : null}
             <View style={{ gap: spacing.sm }}>
               <SectionHeader title="Statutes" />
-              {!d.acts.length ? <EmptyState icon="book" title="No statutes published yet" message="The Da Barrister legal team publishes statutes after review." /> : d.acts.map((a) => (
+              {!d.acts.length ? <EmptyState icon="book" title="No statutes published yet" message="The Munsifi legal team publishes statutes after review." /> : d.acts.map((a) => (
                 <Card key={a.slug} onPress={() => nav.navigate('LegalAct', { slug: a.slug })}>
                   <Txt variant="label">{a.title}{a.year ? `, ${a.year}` : ''}</Txt>
                   <Txt variant="caption" tone="faint">{[a.short_title, a.category_label, a.jurisdiction_label, a.sections_count !== undefined ? `${a.sections_count} sections` : null].filter(Boolean).join(' · ')}</Txt>

@@ -24,4 +24,9 @@ class NewMessage extends PlatformNotification
             'icon' => 'message',
         ];
     }
+
+    public function mailReplacements(object $notifiable): array
+    {
+        return ['sender' => $this->sender->name];
+    }
 }

@@ -99,7 +99,7 @@ export function LegalToolsHomeScreen() {
               </View>
             ) : null}
 
-            <Txt variant="caption" tone="faint">Legal Tools give estimates and general information, not legal advice. Rates, fees and periods come from rules reviewed by the Da Barrister legal team; always check the current law and notifications.</Txt>
+            <Txt variant="caption" tone="faint">Legal Tools give estimates and general information, not legal advice. Rates, fees and periods come from rules reviewed by the Munsifi legal team; always check the current law and notifications.</Txt>
           </>
         )}
       </View>

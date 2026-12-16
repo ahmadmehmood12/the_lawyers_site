@@ -102,4 +102,15 @@ class HearingUpdated extends PlatformNotification
             'dedupe' => 'wa:hearing-update:'.$h->id.':'.$this->change.':'.($this->clientId ? 'client:'.$this->clientId : 'user:'.($notifiable->id ?? 'x')),
         ];
     }
+
+    public function templateModels(object $notifiable): array
+    {
+        return $this->hearingModels($this->hearing, $this->clientId);
+    }
+
+    /** In-app and push templates per change: hearing_scheduled, hearing_rescheduled, hearing_cancelled. */
+    public function appTemplateKey(): string
+    {
+        return 'hearing_'.$this->change;
+    }
 }

@@ -91,4 +91,16 @@ class AppointmentReminder extends PlatformNotification
             'dedupe' => 'wa:appointment:'.$a->id.':'.$this->daysBefore.':'.($notifiable->id ?? ($notifiable instanceof AnonymousNotifiable ? 'client' : 'x')),
         ];
     }
+
+    public function templateModels(object $notifiable): array
+    {
+        return $this->appointmentModels($this->appointment);
+    }
+
+    public function templateExtras(object $notifiable): array
+    {
+        $a = $this->appointment;
+
+        return ['appointment.with' => $this->forClient ? $a->lawyer?->name : ($a->client?->name ?? $a->contact_name)];
+    }
 }

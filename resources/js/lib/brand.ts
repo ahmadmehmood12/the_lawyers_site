@@ -1,7 +1,16 @@
 /**
  * Splits the site name for the two-tone wordmark: the first word stays ink, the rest is gold
- * ("Da Barrister" → "Da" + "Barrister"). A single word ending in "Diary" splits before "Diary".
+ * ("Law Partners" → "Law" + "Partners"). A single word ending in "Diary" splits before "Diary";
+ * any other single word (e.g. "Munsifi") stays one tone.
  */
+import { usePage } from '@inertiajs/react';
+import type { SharedProps } from '@/types';
+
+/** The site name set in Admin, Settings, Branding (default "Munsifi"). */
+export function useSiteName(): string {
+    return usePage<SharedProps>().props.app?.name || 'Munsifi';
+}
+
 export function splitBrand(name: string): [string, string | null] {
     const trimmed = name.trim();
     const space = trimmed.indexOf(' ');

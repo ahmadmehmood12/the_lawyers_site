@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Wakeel Diary",
+    "name": "Munsifi",
     "slug": "wakeel-diary",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,7 +13,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "pk.wakeeldiary.app",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Use Face ID to unlock Wakeel Diary securely.",
+        "NSFaceIDUsageDescription": "Use Face ID to unlock Munsifi securely.",
         "UIBackgroundModes": [
           "remote-notification"
         ]

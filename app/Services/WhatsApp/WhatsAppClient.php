@@ -69,7 +69,7 @@ class WhatsAppClient
      */
     public function templateFor(string $key, string $locale): ?WhatsAppTemplate
     {
-        return WhatsAppTemplate::query()->where('key', $key)->whereIn('status', $this->provider()->usableTemplateStatuses())
+        return WhatsAppTemplate::query()->where('key', $key)->where('is_active', true)->whereIn('status', $this->provider()->usableTemplateStatuses())
             ->whereIn('language', [$locale, 'en'])->orderByRaw('language = ? DESC', [$locale])->first();
     }
 

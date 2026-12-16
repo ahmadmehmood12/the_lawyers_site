@@ -14,8 +14,19 @@ export type AppConfig = {
   ios: AppPlatformConfig;
   android: AppPlatformConfig;
   /** Branding, contact and social links from Admin > Settings (the same values the website uses). */
-  site: { name: string; tagline: string | null; logo_url: string | null; favicon_url: string | null; theme: string | null; url: string | null };
+  site: { name: string; tagline: string | null; logo_url: string | null; favicon_url: string | null; theme: string | null; url: string | null; brand?: BrandPalette | null };
   contact: { email: string | null; phone: string | null; address: string | null };
   social: Partial<Record<'facebook' | 'instagram' | 'youtube' | 'linkedin' | 'x' | 'whatsapp', string>>;
   google: { enabled: boolean; web_client_id: string | null; ios_client_id: string | null; android_client_id: string | null };
+};
+
+/** Brand palette from Admin > Settings > Branding (App\\Services\\Branding\\BrandPalette): the same colours as the website. */
+export type BrandPalette = {
+  preset: string;
+  primary: string;
+  accent: string;
+  custom: boolean;
+  primary_scale: Record<string, string>;
+  accent_scale: Record<string, string>;
+  surfaces: { ivory: string; paper: string };
 };

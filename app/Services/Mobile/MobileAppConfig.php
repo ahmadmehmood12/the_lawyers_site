@@ -4,6 +4,7 @@ namespace App\Services\Mobile;
 
 use App\Models\Setting;
 use App\Services\Auth\GoogleSignIn;
+use App\Services\Branding\BrandPalette;
 use App\Support\PublicFile;
 
 /**
@@ -86,8 +87,10 @@ class MobileAppConfig
                 'tagline' => Setting::get('site_tagline') ?: null,
                 'logo_url' => PublicFile::url(Setting::get('site_logo_path')),
                 'favicon_url' => PublicFile::url(Setting::get('site_favicon_path')),
-                'theme' => Setting::get('site_theme', 'navy-gold'),
+                'theme' => BrandPalette::current()->preset,
                 'url' => config('app.url'),
+                // Admin, Settings, Branding: the same generated palette the website, emails and PDFs use.
+                'brand' => BrandPalette::current()->toArray(),
             ],
             'contact' => [
                 'email' => Setting::get('contact_email') ?: null,

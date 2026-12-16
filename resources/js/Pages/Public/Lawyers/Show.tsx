@@ -9,11 +9,13 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { useLocale, useT } from '@/lib/i18n';
 import type { SharedProps } from '@/types';
 import type { LawyerCardData } from '@/Components/domain/LawyerCard';
+import { useSiteName } from '@/lib/brand';
 
 type Lawyer = LawyerCardData & { bio: string | null; enrollment_number: string | null; enrollment_date: string | null; chamber_address: string | null; public_phone: string | null; public_email: string | null; bar_council: string | null; district: string | null; tehsil: string | null; province: string | null; courts: string[]; languages: string[]; offers_in_person: boolean; fee_max: number | null; educations: { degree: string; institution: string; year: number | null }[]; experiences: { position: string; organization: string; start_year: number | null; end_year: number | null; is_current?: boolean; description: string | null }[]; credentials: { type: string; title: string; issuer: string | null; year: number | null; url: string | null }[]; verified_at: string | null; firms: { name: string; slug: string }[]; reviews: { id: number; rating: number; title: string | null; comment: string | null; author: string; response: string | null; created_at: string }[] };
 
 export default function LawyerShow({ lawyer: l, articles, stats, isFavourite, canBook, canonical, embedded = null }: { lawyer: Lawyer; articles: ArticleCardData[]; stats: { cases_recorded: number; active_cases: number; courts_represented: number }; isFavourite: boolean; canBook: boolean; canonical: string; embedded?: 'portal' | 'workspace' | null }) {
     const t = useT();
+    const siteName = useSiteName();
     const { locale } = useLocale();
     const { auth } = usePage<SharedProps>().props;
     const [copied, setCopied] = useState(false);
@@ -58,7 +60,7 @@ export default function LawyerShow({ lawyer: l, articles, stats, isFavourite, ca
                                     <div><Provenance kind="platform" label={t('Platform records')} /><p className="mt-1 text-sm">{t(':count cases managed on the platform', { count: stats.cases_recorded })}</p><p className="text-xs text-navy-500">{t(':active active, :courts courts', { active: stats.active_cases, courts: stats.courts_represented })}</p></div>
                                 </div>
                                 {!l.verified && <Alert tone="info">{t('This lawyer’s Bar enrollment has not yet been verified by our team. Details below are as reported by the lawyer.')}</Alert>}
-                                <p className="text-xs text-navy-500">{t('Platform statistics count only cases recorded in Wakeel Diary. They are not a measure of skill or outcomes.')}</p>
+                                <p className="text-xs text-navy-500">{t('Platform statistics count only cases recorded in :site. They are not a measure of skill or outcomes.', { site: siteName })}</p>
                             </CardBody>
                         </Card>
 

@@ -7,6 +7,7 @@ import { Badge, Card, CardHeader, EmptyState, LinkButton, PageHeader } from '@/C
 import AppLayout from '@/Layouts/AppLayout';
 import { cn } from '@/lib/cn';
 import { useT } from '@/lib/i18n';
+import { useSiteName } from '@/lib/brand';
 
 type Category = { key: string; name: string; description: string; icon: string };
 type Term = { slug: string; term: string; term_ur: string | null; category_label: string; summary: string; summary_ur: string | null };
@@ -27,6 +28,7 @@ type Props = {
 /** Legal Tools landing page (Workspace\LegalTools\LegalToolController@index). */
 export default function LegalToolsIndex({ categories, tools, recentTools, popularTools, recentTerms, guides, counts, q, results }: Props) {
     const t = useT();
+    const siteName = useSiteName();
     const [query, setQuery] = useState(q);
     const [category, setCategory] = useState<string>('all');
     const shown = useMemo(() => tools.filter((tool) => category === 'all' || tool.category === category), [tools, category]);
@@ -122,7 +124,7 @@ export default function LegalToolsIndex({ categories, tools, recentTools, popula
                             </ul>
                         )}
                     </Card>
-                    <p className="text-xs leading-relaxed text-navy-500">{t('Legal Tools give estimates and general information, not legal advice. Rates, fees and periods come from rules reviewed by the Da Barrister legal team; always check the current law and notifications.')}</p>
+                    <p className="text-xs leading-relaxed text-navy-500">{t('Legal Tools give estimates and general information, not legal advice. Rates, fees and periods come from rules reviewed by the :site legal team; always check the current law and notifications.', { site: siteName })}</p>
                 </aside>
             </div>
         </AppLayout>

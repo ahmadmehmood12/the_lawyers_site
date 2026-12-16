@@ -26,7 +26,7 @@ export function useConfig(): AppConfigState {
 export function useBrand(): { name: string; tagline: string | null; logo: string | null; config: AppConfig | null } {
   const { config } = useConfig();
   return {
-    name: config?.app_name || config?.site.name || 'Wakeel Diary',
+    name: config?.app_name || config?.site.name || 'Munsifi',
     tagline: config?.site.tagline ?? null,
     logo: config?.icon_url || config?.site.logo_url || null,
     config,

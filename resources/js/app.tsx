@@ -4,7 +4,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 
 /** The site name saved in Admin, Settings, Branding (rendered into a meta tag by app.blade.php). */
-const appName = document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content || import.meta.env.VITE_APP_NAME || 'WakeelDiary';
+const appName = document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content || import.meta.env.VITE_APP_NAME || 'Munsifi';
 
 createInertiaApp({
     title: (title) => (title ? `${title}, ${appName}` : appName),
@@ -19,5 +19,6 @@ createInertiaApp({
     setup({ el, App, props }) {
         createRoot(el).render(<App {...props} />);
     },
-    progress: { color: '#b8892b' },
+    // Accent from the brand palette (Admin, Settings, Branding), printed on <html> by app.blade.php.
+    progress: { color: getComputedStyle(document.documentElement).getPropertyValue('--color-gold-500').trim() || '#b8892b' },
 });

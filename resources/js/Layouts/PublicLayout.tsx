@@ -132,7 +132,7 @@ function Footer() {
         { title: 'Company', links: [['About', route('about')], ['Contact', route('contact')], ['FAQs', route('faqs')], ['Terms of Service', route('terms')], ['Privacy Policy', route('privacy')]] },
     ];
     const { app } = usePage<SharedProps>().props;
-    const name = app.name || 'WakeelDiary';
+    const name = app.name || 'Munsifi';
     return (
         <footer className="overflow-hidden bg-navy-950 text-navy-300">
             <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:pt-20">

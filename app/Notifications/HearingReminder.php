@@ -127,4 +127,9 @@ class HearingReminder extends PlatformNotification
             'dedupe' => 'wa:hearing:'.$h->id.':'.$h->hearing_date->toDateString().':'.$this->daysBefore.':'.($this->clientId ? 'client:'.$this->clientId : 'user:'.($notifiable->id ?? 'x')),
         ];
     }
+
+    public function templateModels(object $notifiable): array
+    {
+        return $this->hearingModels($this->hearing, $this->clientId);
+    }
 }

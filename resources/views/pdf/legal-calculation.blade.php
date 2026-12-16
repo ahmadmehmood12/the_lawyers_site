@@ -3,7 +3,7 @@
 @php($fmt = fn ($v, $f = null) => \App\Services\LegalTools\CalculationReport::format($v, $f))
 <div class="brand">
     <table><tr>
-        <td style="border:none; padding:0"><h1>Da Barrister</h1><div class="muted small">{{ __('Legal Tools') }} · dabarrister.com</div></td>
+        <td style="border:none; padding:0"><h1>{{ \App\Notifications\PlatformNotification::siteName() }}</h1><div class="muted small">{{ __('Legal Tools') }}</div></td>
         <td style="border:none; padding:0" class="right small muted">{{ __('Generated') }}: {{ $generated_at }}@if ($prepared_by)<br>{{ __('Prepared by') }}: {{ $prepared_by }}@endif</td>
     </tr></table>
 </div>
@@ -12,7 +12,7 @@
 <div class="muted">{{ $tool }}@if ($reference) · {{ __('Reference') }}: {{ $reference }}@endif</div>
 
 @if (($result['status'] ?? 'ok') !== 'ok')
-<p class="box" style="margin-top:4mm; border-color:#b8892b"><b>{{ $result['status'] === 'no_rule' ? __('Manual verification required') : __('Review by a lawyer required') }}</b></p>
+<p class="box" style="margin-top:4mm; border-color:{{ $brand['accent'] }}"><b>{{ $result['status'] === 'no_rule' ? __('Manual verification required') : __('Review by a lawyer required') }}</b></p>
 @endif
 
 @if (! empty($result['headline']))

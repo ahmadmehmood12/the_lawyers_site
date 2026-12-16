@@ -11,6 +11,7 @@ use App\Notifications\PlatformNotification;
 use App\Services\WhatsApp\SecretRedactor;
 use App\Services\WhatsApp\WhatsAppClient;
 use App\Services\WhatsApp\WhatsAppConsent;
+use App\Support\Notifications\TemplateText;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -82,7 +83,8 @@ class WhatsAppChannel
         $delivery->increment('attempts');
 
         try {
-            $id = $this->client->send($to, $template, array_map('strval', $spec['variables'] ?? []), $this->document($notification, $notifiable, $template));
+            [$template, $variables] = $this->prepare($template, $notification, $notifiable, $spec);
+            $id = $this->client->send($to, $template, $variables, $this->document($notification, $notifiable, $template));
             $delivery->update(['status' => DeliveryStatus::Sent, 'provider' => $provider, 'template' => $template->name, 'provider_message_id' => $id, 'sent_at' => now(), 'error' => null]);
         } catch (Throwable $e) {
             $message = SecretRedactor::clean($e->getMessage(), []);
@@ -90,6 +92,27 @@ class WhatsAppChannel
 
             throw new RuntimeException($message, 0); // the queue retries with backoff; no secrets in the job log
         }
+    }
+
+    /**
+     * Template and values to send. Named bodies ({{client.name}}) are filled from the notification's placeholder
+     * values in Meta's order (variable_map) and handed to the provider in the numbered form it expects; older
+     * numbered bodies use the notification's ordered variables as before.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return array{0: WhatsAppTemplate, 1: list<string>}
+     */
+    private function prepare(WhatsAppTemplate $template, PlatformNotification $notification, object $notifiable, array $spec): array
+    {
+        if (! $template->usesNamedPlaceholders()) {
+            return [$template, array_map('strval', $spec['variables'] ?? [])];
+        }
+
+        $map = $template->variable_map ?: TemplateText::keys($template->body_preview);
+        $values = TemplateText::orderedValues($map, $notification->templateValues($notifiable));
+        $numbered = (clone $template)->forceFill(['body_preview' => TemplateText::numbered($template->body_preview, $map), 'variable_map' => $map]);
+
+        return [$numbered, array_map(fn (string $v) => $v === '' ? '-' : $v, $values)];
     }
 
     /**

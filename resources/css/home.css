@@ -9,56 +9,33 @@
 /* Hallmark · kept: 32 links, 3 fields, 4 handlers from .hallmark/before.json; the shared site header and footer carry the nav and company links */
 
 /* Home page only. Every rule is scoped under .hm so nothing leaks into the app shell. */
-/* Tokens: the brand palette from app.css, declared once for the home page. */
+/* Tokens: read from the brand palette tokens (app.css + Admin branding), declared once for the home page. */
 :root {
-    --hm-paper: #faf8f3;
-    --hm-paper-2: #f4f1e9;
-    --hm-ink: #0f1e36;
-    --hm-ink-2: #283c5c;
-    --hm-muted: #45628d;
-    --hm-rule: #e1e8f2;
-    --hm-accent: #b8892b;
-    --hm-accent-ink: #774f1f;
-    --hm-panel: #f2f5fa;
+    --hm-paper: var(--color-ivory);
+    --hm-paper-2: var(--color-paper);
+    --hm-ink: var(--color-navy-900);
+    --hm-ink-2: var(--color-navy-700);
+    --hm-muted: var(--color-navy-500);
+    --hm-rule: var(--color-navy-100);
+    --hm-accent: var(--color-gold-500);
+    --hm-accent-ink: var(--color-gold-700);
+    --hm-panel: var(--color-navy-50);
     --hm-ease: cubic-bezier(0.16, 1, 0.3, 1);
     --hm-container: 1360px;
-    --hm-shadow: rgb(15 30 54 / 0.35);
-    --hm-night-paper: #091325;
-    --hm-night-paper-2: #0f1e36;
-    --hm-night-ink: #f2f5fa;
-    --hm-night-ink-2: #c3d0e3;
-    --hm-night-muted: #97abc9;
-    --hm-night-rule: #1b2b45;
-    --hm-night-accent: #dcbb5f;
-    --hm-night-accent-ink: #e9d596;
-    --hm-night-panel: #0f1e36;
+    --hm-shadow: color-mix(in srgb, var(--color-navy-900) 35%, transparent);
+    --hm-night-paper: var(--color-navy-950);
+    --hm-night-paper-2: var(--color-navy-900);
+    --hm-night-ink: var(--color-navy-50);
+    --hm-night-ink-2: var(--color-navy-200);
+    --hm-night-muted: var(--color-navy-300);
+    --hm-night-rule: var(--color-navy-800);
+    --hm-night-accent: var(--color-gold-300);
+    --hm-night-accent-ink: var(--color-gold-200);
+    --hm-night-panel: var(--color-navy-900);
     --hm-night-shadow: rgb(0 0 0 / 0.5);
-    --hm-forest-paper: #ffffff;
-    --hm-forest-ink: #0f2c1e;
-    --hm-forest-ink-2: #264333;
-    --hm-forest-muted: #4a6a56;
-    --hm-forest-rule: #e3ebe6;
-    --hm-forest-panel: #f4f7f5;
-    --hm-forest-night-paper: #081a11;
-    --hm-forest-night-rule: #193426;
-    --hm-forest-night-panel: #0f2c1e;
 }
 
-/* Admin, Settings, Site theme: white, dark green and gold. */
-html[data-site-theme='white-green'] {
-    --hm-paper: var(--hm-forest-paper);
-    --hm-ink: var(--hm-forest-ink);
-    --hm-ink-2: var(--hm-forest-ink-2);
-    --hm-muted: var(--hm-forest-muted);
-    --hm-rule: var(--hm-forest-rule);
-    --hm-panel: var(--hm-forest-panel);
-}
-
-html.dark[data-site-theme='white-green'] {
-    --hm-paper: var(--hm-forest-night-paper);
-    --hm-rule: var(--hm-forest-night-rule);
-    --hm-panel: var(--hm-forest-night-panel);
-}
+/* The brand palette (Admin, Settings, Branding) sets --color-navy-*, --color-gold-*, ivory and paper on <html>. */
 
 .hm {
     color: var(--hm-ink);

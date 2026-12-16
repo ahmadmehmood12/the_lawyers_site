@@ -2,6 +2,7 @@
 
 namespace App\Services\LegalTools\Tools;
 
+use App\Notifications\PlatformNotification;
 use App\Services\LegalTools\Money;
 use App\Services\LegalTools\ResultBuilder;
 use Illuminate\Support\Facades\Validator;
@@ -59,7 +60,7 @@ abstract class LegalTool
 
     public function disclaimer(): string
     {
-        return __('This is an estimate prepared with Da Barrister Legal Tools for information only. It is not legal advice, an official government calculation or a court determination. Verify figures against the current law, notifications and schedules before relying on them.');
+        return __('This is an estimate prepared with :site Legal Tools for information only. It is not legal advice, an official government calculation or a court determination. Verify figures against the current law, notifications and schedules before relying on them.', ['site' => PlatformNotification::siteName()]);
     }
 
     /** Prefix of the field names being validated (e.g. "inputs."), so after() errors land on the right field. */

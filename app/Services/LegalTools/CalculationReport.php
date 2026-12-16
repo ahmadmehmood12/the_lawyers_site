@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Da Barrister-branded PDF of a calculator result: inputs, result, steps, references, the rules
+ * Site-branded PDF (site name from Admin, Settings) of a calculator result: inputs, result, steps, references, the rules
  * applied and the disclaimer. Names, matter details and the reference are left out unless the member
  * explicitly ticks "include names and matter details".
  */

@@ -154,7 +154,7 @@ export function DemoCursor({ engine }: { engine: DemoEngine }) {
 /** The site's name and mark from Admin, Settings, Branding. */
 export function useBrand() {
     const { app } = usePage<SharedProps>().props;
-    const name = app?.name || 'Da Barrister';
+    const name = app?.name || 'Munsifi';
     const [first, rest] = splitBrand(name);
     return { name, first, rest, logoUrl: app?.logo_url ?? null, spaced: name.includes(' ') };
 }

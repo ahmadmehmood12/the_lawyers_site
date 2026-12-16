@@ -1,18 +1,19 @@
 @php($locale = app()->getLocale())
-@php($siteTheme = \App\Models\Setting::get('site_theme', 'navy-gold'))
 @php($siteName = \App\Models\Setting::get('site_name') ?: config('app.name'))
 @php($favicon = \App\Models\Setting::get('site_favicon_path'))
+@php($palette = \App\Services\Branding\BrandPalette::current())
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', $locale) }}" dir="{{ $locale === 'ur' ? 'rtl' : 'ltr' }}"
       class="{{ (auth()->user()?->theme ?? 'system') === 'dark' ? 'dark' : '' }}"
       data-theme-preference="{{ auth()->user()?->theme ?? 'system' }}"
-      data-site-theme="{{ $siteTheme === 'white-green' ? 'white-green' : 'navy-gold' }}">
+      data-site-theme="{{ $palette->preset }}"
+      style="{{ $palette->inlineStyle() }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="{{ \App\Support\PublicFile::url($favicon) ?? asset('favicon.ico') }}">
         <meta name="application-name" content="{{ $siteName }}">
-        <meta name="theme-color" content="{{ $siteTheme === 'white-green' ? '#0f2c1e' : '#0f1e36' }}">
+        <meta name="theme-color" content="{{ $palette->primaryScale()[900] }}">
         <script>
             (function () {
                 // Light by default; dark only after the person picks it with the theme button.

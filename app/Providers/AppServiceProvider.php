@@ -11,6 +11,7 @@ use App\Services\Access\OrganizationAccess;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\AnthropicProvider;
 use App\Services\Ai\DisabledProvider;
+use App\Services\Branding\BrandPalette;
 use App\Services\Mail\MailSettings;
 use App\Services\Messaging\MessagingService;
 use Illuminate\Auth\Events\Login;
@@ -22,6 +23,7 @@ use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -56,6 +58,14 @@ class AppServiceProvider extends ServiceProvider
         } catch (\Throwable) {
             // The settings table may not exist yet (migrations, early boot).
         }
+
+        // Emails and PDFs take their colours from the brand palette (Admin, Settings, Branding) as concrete
+        // hex values; a view that already received $brand (the admin preview) keeps its own.
+        View::composer(['mail.*', 'pdf.*'], function ($view): void {
+            if (! $view->offsetExists('brand')) {
+                $view->with('brand', BrandPalette::current()->email());
+            }
+        });
 
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
 

@@ -135,4 +135,16 @@ class AppointmentUpdated extends PlatformNotification
             'dedupe' => 'wa:appointment:'.$a->id.':'.$this->change.':'.($this->forClient ? 'client' : 'lawyer'),
         ];
     }
+
+    public function templateModels(object $notifiable): array
+    {
+        return $this->appointmentModels($this->appointment);
+    }
+
+    public function templateExtras(object $notifiable): array
+    {
+        $a = $this->appointment;
+
+        return ['appointment.with' => $this->forClient ? $a->lawyer?->name : ($a->client?->name ?? $a->contact_name)];
+    }
 }
