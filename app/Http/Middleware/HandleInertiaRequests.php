@@ -53,6 +53,8 @@ class HandleInertiaRequests extends Middleware
                 'tagline' => Setting::get('site_tagline') ?: '',
                 'logo_url' => PublicFile::url($logoPath),
                 'favicon_url' => PublicFile::url($faviconPath),
+                // Default share image (branding/og) for pages that set none, in the visitor's language.
+                'og_image' => asset($locale === 'ur' ? 'images/og/og-urdu.png' : 'images/og/og-default.png'),
                 'social' => [
                     'facebook' => Setting::get('social_facebook') ?: null,
                     'instagram' => Setting::get('social_instagram') ?: null,

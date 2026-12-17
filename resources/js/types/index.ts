@@ -30,6 +30,7 @@ export type SharedProps = {
         tagline: string;
         logo_url: string | null;
         favicon_url: string | null;
+        og_image?: string;
         social: Record<'facebook' | 'instagram' | 'youtube' | 'linkedin' | 'x' | 'whatsapp', string | null>;
         contact?: { email: string | null; phone: string | null; address: string | null };
         locale: 'en' | 'ur';

@@ -107,7 +107,7 @@ export default function AppLayout({ title, children, area = 'workspace', wide = 
                             <Menu className="size-5" />
                         </button>
                         <div className="lg:hidden">
-                            <Logo className="[&>span:last-child]:hidden sm:[&>span:last-child]:inline" />
+                            <Logo className="[&>:last-child]:hidden sm:[&>:last-child]:inline" />
                         </div>
                         <div className="flex-1" />
                         <LanguageSwitcher className="text-navy-700 dark:text-navy-200" />

@@ -51,7 +51,11 @@ export default function PublicLayout({ seo, children }: { seo: Seo; children: Re
                 {seo.description && <meta property="og:description" content={seo.description} />}
                 <meta property="og:type" content={seo.type ?? 'website'} />
                 {seo.canonical && <meta property="og:url" content={seo.canonical} />}
-                {seo.image && <meta property="og:image" content={seo.image} />}
+                {(seo.image ?? app.og_image) && <meta property="og:image" content={seo.image ?? app.og_image} />}
+                {!seo.image && app.og_image && <meta property="og:image:width" content="1200" />}
+                {!seo.image && app.og_image && <meta property="og:image:height" content="630" />}
+                {(seo.image ?? app.og_image) && <meta name="twitter:image" content={seo.image ?? app.og_image} />}
+                <meta property="og:site_name" content={app.name} />
                 <meta property="og:locale" content={app.locale === 'ur' ? 'ur_PK' : 'en_PK'} />
                 <meta name="twitter:card" content="summary_large_image" />
                 {seo.jsonLd && <script type="application/ld+json">{JSON.stringify(seo.jsonLd)}</script>}

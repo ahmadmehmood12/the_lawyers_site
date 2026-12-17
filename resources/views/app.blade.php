@@ -11,7 +11,15 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" href="{{ \App\Support\PublicFile::url($favicon) ?? asset('favicon.ico') }}">
+        @if ($favicon)
+            <link rel="icon" href="{{ \App\Support\PublicFile::url($favicon) }}">
+        @else
+            {{-- Munsifi icons (branding/favicon); an icon uploaded in Admin, Settings, Branding replaces them. --}}
+            <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+            <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        @endif
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+        <link rel="manifest" href="{{ asset('site.webmanifest') }}">
         <meta name="application-name" content="{{ $siteName }}">
         <meta name="theme-color" content="{{ $palette->primaryScale()[900] }}">
         <script>
