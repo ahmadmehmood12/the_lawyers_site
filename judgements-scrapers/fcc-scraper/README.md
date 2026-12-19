@@ -43,6 +43,6 @@ Options: `--kind judgement|order|all`, `--dry-run`, `--output FILE`, `--limit N`
 
 Daily cron (server timezone Asia/Karachi):
 ```
-30 3 * * * cd /www/wwwroot/thelawyer.duckdns.org/judgements-scrapers/fcc-scraper && .venv/bin/python scraper.py >> storage/cron.log 2>&1
+30 3 * * * cd /www/wwwroot/munsifi.com/judgements-scrapers/fcc-scraper && .venv/bin/python scraper.py >> storage/cron.log 2>&1
 ```
 Full guide: `docs/judgment-automation.md`.

@@ -1,5 +1,5 @@
 name: CI/CD
-# Every push to main: checks → deploy to the Contabo server (https://thelawyer.duckdns.org).
+# Every push to main: checks → deploy to the Contabo server (https://munsifi.com).
 # Pull requests only run the checks. Actions → CI/CD → "Run workflow" redeploys main without a new commit.
 # How it works and what it never touches (database, .env, storage, scrapers): docs/Deployment/CI-CD-Contabo.md (local docs)
 on:
@@ -8,8 +8,8 @@ on:
   workflow_dispatch: {}
 
 env:
-  APP_DIR: /www/wwwroot/thelawyer.duckdns.org
-  SITE_URL: https://thelawyer.duckdns.org
+  APP_DIR: /www/wwwroot/munsifi.com
+  SITE_URL: https://munsifi.com
 
 jobs:
   check:

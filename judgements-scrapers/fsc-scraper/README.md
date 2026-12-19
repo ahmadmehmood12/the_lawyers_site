@@ -43,6 +43,6 @@ Options: `--category criminal|shariat|suomoto|all`, `--dry-run`, `--output FILE`
 
 Daily cron (server timezone Asia/Karachi):
 ```
-45 3 * * * cd /www/wwwroot/thelawyer.duckdns.org/judgements-scrapers/fsc-scraper && .venv/bin/python scraper.py >> storage/cron.log 2>&1
+45 3 * * * cd /www/wwwroot/munsifi.com/judgements-scrapers/fsc-scraper && .venv/bin/python scraper.py >> storage/cron.log 2>&1
 ```
 Full guide: `docs/judgment-automation.md`.

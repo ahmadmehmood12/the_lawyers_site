@@ -61,7 +61,7 @@
       "expo-web-browser"
     ],
     "extra": {
-      "apiBaseUrl": "https://thelawyer.duckdns.org/api",
+      "apiBaseUrl": "https://munsifi.com/api",
       "eas": {
         "projectId": ""
       }
