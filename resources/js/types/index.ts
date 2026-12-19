@@ -49,6 +49,8 @@ export type SharedProps = {
     /** Only on sign-in / sign-up pages (Admin, Settings, Sign-in page media). */
     authMedia?: AuthMedia | null;
     demoPersona?: DemoPersona | null;
+    /** Google Analytics settings for gtag.js, null when off (lib/analytics.ts). */
+    analytics?: import('@/lib/analytics').AnalyticsConfig | null;
     errors: Record<string, string>;
     [key: string]: unknown;
 };

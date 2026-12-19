@@ -35,6 +35,13 @@ export function apiUrl(path: string, query?: RequestOptions['query']): string {
   return buildUrl(path, query);
 }
 
+let extraHeadersProvider: (() => Record<string, string>) | null = null;
+
+/** Headers added to every request (lib/analytics.ts: the Google Analytics client and session IDs). */
+export function setExtraHeadersProvider(provider: (() => Record<string, string>) | null): void {
+  extraHeadersProvider = provider;
+}
+
 export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
@@ -90,6 +97,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
         Accept: 'application/json',
         ...(options.body === undefined || options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
         ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        ...(extraHeadersProvider?.() ?? {}),
         ...options.headers,
       },
       body: options.body === undefined ? undefined : options.body instanceof FormData ? options.body : JSON.stringify(options.body),

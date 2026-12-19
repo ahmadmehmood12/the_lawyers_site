@@ -1,8 +1,8 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "Wakeel Diary API",
-        "description": "REST API for the Wakeel Diary mobile apps (clients, lawyers, law firms). Every endpoint calls the same services, policies and notifications as the web app. Authenticate with POST /api/v1/auth/login and send the token as `Authorization: Bearer <token>`.",
+        "title": "Munsifi API",
+        "description": "REST API for the Munsifi mobile apps (clients, lawyers, law firms). Every endpoint calls the same services, policies and notifications as the web app. Authenticate with POST /api/v1/auth/login and send the token as `Authorization: Bearer <token>`.",
         "version": "1.0"
     },
     "servers": [
@@ -2370,6 +2370,220 @@
                         "sanctum": []
                     }
                 ]
+            }
+        },
+        "/api/v1/analytics/events": {
+            "post": {
+                "tags": [
+                    "Analytics"
+                ],
+                "summary": "Send app analytics events",
+                "description": "Screen views and taps from the app, forwarded by the server to Google Analytics 4 through the Measurement Protocol (queued; the API secret never ships in the app). Works for guests; with a bearer token the account type is added as a user property. Send the headers X-Analytics-Client-Id (random ID kept per install, 8–64 characters), X-Analytics-Session-Id (session start, Unix seconds), X-App-Platform (ios|android) and X-App-Version on this and every other API call: successful actions (case created, booking, sign-up…) are then sent to Google Analytics by the server with no extra call. When analytics is off in Admin, Settings, Google Analytics the call still answers 202 with enabled=false and sends nothing. Throttled 60/min.",
+                "operationId": "analyticsEventsStore",
+                "parameters": [
+                    {
+                        "name": "X-Analytics-Client-Id",
+                        "in": "header",
+                        "description": "Random per-install ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "3f2c9a7e-6b1d-4c2a-9e8f-0a1b2c3d4e5f"
+                        }
+                    },
+                    {
+                        "name": "X-Analytics-Session-Id",
+                        "in": "header",
+                        "description": "Session start time in Unix seconds",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "1766130000"
+                        }
+                    },
+                    {
+                        "name": "X-App-Platform",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ios",
+                                "android"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "X-App-Version",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "1.0.0"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "1–25 events. Names: letters, digits and underscores, start with a letter, at most 40 characters, not reserved by GA (first_open, session_start…). Up to 25 params each, scalar values, strings cut to 100 characters. Never send names, emails or phone numbers.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "events"
+                                ],
+                                "properties": {
+                                    "events": {
+                                        "type": "array",
+                                        "items": {
+                                            "required": [
+                                                "name"
+                                            ],
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "page_view"
+                                                },
+                                                "params": {
+                                                    "type": "object",
+                                                    "example": {
+                                                        "page_title": "LawyerProfile",
+                                                        "page_location": "app://munsifi/LawyerProfile"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Accepted (queued for Google Analytics), or analytics is off",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "timestamp": {
+                                            "type": "string",
+                                            "example": "2026-12-19 10:00:00"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Accepted"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "accepted": {
+                                                    "type": "integer",
+                                                    "example": 2
+                                                },
+                                                "enabled": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "This event name is reserved by Google Analytics."
+                                        },
+                                        "timestamp": {
+                                            "type": "string",
+                                            "example": "2026-12-19 10:00:00"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "events.0.name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "This event name is reserved by Google Analytics."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Too Many Attempts."
+                                        },
+                                        "timestamp": {
+                                            "type": "string",
+                                            "example": "2026-12-19 10:00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "Failed"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Something went wrong"
+                                        },
+                                        "timestamp": {
+                                            "type": "string",
+                                            "example": "2026-12-19 10:00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/auth/login": {
@@ -19003,6 +19217,10 @@
         {
             "name": "Notifications",
             "description": "Notifications"
+        },
+        {
+            "name": "Analytics",
+            "description": "Analytics"
         },
         {
             "name": "Auth",

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import type { Role } from '@/data/types';
 import { useConfig } from '@/context/AppConfigContext';
+import { setAnalyticsEnabled, startAnalytics, trackScreen } from '@/lib/analytics';
 import { openNotificationTarget } from '@/lib/notificationTarget';
 import { onPushTapped } from '@/lib/push';
 import { isOnboardingCompleted } from '@/lib/storage';
@@ -229,6 +230,17 @@ export function RootNavigator() {
     setStage('app');
   };
 
+  // Google Analytics (Admin, Settings, Google Analytics): a random install ID + screen views; the server adds actions.
+  useEffect(() => {
+    void startAnalytics();
+  }, []);
+  useEffect(() => {
+    if (appConfig.config) {
+      setAnalyticsEnabled(appConfig.config.analytics?.enabled === true);
+    }
+  }, [appConfig.config]);
+  const trackCurrentScreen = () => trackScreen(navigationRef.getCurrentRoute()?.name);
+
   // A tapped push opens the notifications list and refreshes the unread counters.
   useEffect(() => onPushTapped((data) => {
     void refreshUser().catch(() => undefined);
@@ -244,7 +256,7 @@ export function RootNavigator() {
   };
 
   return (
-    <NavigationContainer ref={navigationRef} theme={navTheme}>
+    <NavigationContainer ref={navigationRef} theme={navTheme} onReady={trackCurrentScreen} onStateChange={trackCurrentScreen}>
       {stage === 'splash' || stage === 'onboarding' ? (
         <BootstrapStack
           stage={stage}

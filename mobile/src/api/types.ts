@@ -8,6 +8,8 @@ export type AppConfig = {
   app_name: string;
   icon_url: string | null;
   push_enabled: boolean;
+  /** Google Analytics for the app (Admin, Settings, Google Analytics); events go to POST /api/v1/analytics/events. */
+  analytics?: { enabled: boolean };
   force_update: boolean;
   maintenance: boolean;
   maintenance_message: string | null;

@@ -11,11 +11,13 @@ use App\Services\Access\OrganizationAccess;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\AnthropicProvider;
 use App\Services\Ai\DisabledProvider;
+use App\Services\Analytics\GoogleAnalytics;
 use App\Services\Branding\BrandPalette;
 use App\Services\Mail\MailSettings;
 use App\Services\Messaging\MessagingService;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Events\NotificationSent;
@@ -41,6 +43,8 @@ class AppServiceProvider extends ServiceProvider
         // Per-request memoization of memberships and the current organization.
         $this->app->scoped(OrganizationAccess::class);
         $this->app->scoped(CurrentOrganization::class);
+        // Collects this request's Google Analytics events (RecordGoogleAnalyticsEvents delivers them).
+        $this->app->scoped(GoogleAnalytics::class);
 
         $this->app->bind(AiProvider::class, fn () => config('services.ai.provider') === 'anthropic' && config('services.ai.anthropic_key')
             ? new AnthropicProvider(config('services.ai.anthropic_key'), config('services.ai.model'), config('services.ai.max_tokens'))
@@ -85,6 +89,26 @@ class AppServiceProvider extends ServiceProvider
             // Messages waiting for this user are now delivered (double grey tick).
             app(MessagingService::class)->markDelivered($event->user);
             activity('auth')->causedBy($event->user)->event('login')->tap(fn (Activity $a) => $a->setAttribute('organization_id', $event->user->current_organization_id))->log('login');
+        });
+
+        // Google Analytics sign_up / login (web and mobile API; docs/Features/Google-Analytics.md). A Login fired by a
+        // "remember me" cookie on a page load is not a sign-in, so only submits and the Google callback count.
+        Event::listen(Registered::class, function (Registered $event): void {
+            app(GoogleAnalytics::class)->record('sign_up', ['method' => request()->routeIs('auth.google.callback', 'api.v1.auth.google') ? 'google' : 'email', 'account_type' => $event->user->account_type?->value]);
+        });
+        Event::listen(Login::class, function (Login $event): void {
+            $request = request();
+            $google = $request->routeIs('auth.google.callback', 'api.v1.auth.google');
+            if ($request->isMethodSafe() && ! $google) {
+                return;
+            }
+            $analytics = app(GoogleAnalytics::class);
+            $params = ['method' => $google ? 'google' : 'email', 'account_type' => $event->user->account_type?->value];
+            if ($event->user->wasRecentlyCreated) {
+                $analytics->record('sign_up', $params);
+            } elseif (! $analytics->has('sign_up')) {
+                $analytics->record('login', $params);
+            }
         });
 
         Event::listen(Logout::class, function (Logout $event): void {

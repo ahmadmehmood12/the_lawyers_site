@@ -30,7 +30,7 @@ export default function Pricing({ plans, canonical }: { plans: Plan[]; canonical
                                 <ul className="mt-5 space-y-2 text-sm">
                                     {p.features.filter((f) => f.limit !== 0).map((f) => <li key={f.key} className="flex gap-2"><Check className="size-4 shrink-0 text-verdant-600" />{f.label}{['max_active_cases', 'max_clients', 'max_team_members', 'storage_mb', 'whatsapp_reminders', 'ai_assistant'].includes(f.key) ? `: ${f.limit === null ? t('Unlimited') : f.key === 'storage_mb' ? formatStorage(f.limit, locale) : f.limit.toLocaleString()}` : ''}</li>)}
                                 </ul>
-                                <div className="mt-auto pt-6"><LinkButton href={route('register', { type: p.audience === 'firm' ? 'firm' : 'lawyer' })} variant={featured ? 'gold' : 'secondary'} className="w-full">{t('Get started')}</LinkButton></div>
+                                <div className="mt-auto pt-6"><LinkButton href={route('register', { type: p.audience === 'firm' ? 'firm' : 'lawyer' })} data-ga-event="cta_click" data-ga-label="pricing_get_started" data-ga-plan={p.slug} variant={featured ? 'gold' : 'secondary'} className="w-full">{t('Get started')}</LinkButton></div>
                             </div>
                         );
                     })}

@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureApiAccountIsActive;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureOrganizationContext;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RecordGoogleAnalyticsEvents;
 use App\Http\Middleware\RecordPageVisit;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -35,7 +36,10 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureAccountIsActive::class,
             EnsureEmailIsVerified::class,
             HandleInertiaRequests::class,
+            RecordGoogleAnalyticsEvents::class,
         ]);
+        // Mobile API actions reach Google Analytics through the Measurement Protocol (docs/Features/Google-Analytics.md).
+        $middleware->api(append: [RecordGoogleAnalyticsEvents::class]);
 
         $middleware->alias([
             'workspace' => EnsureOrganizationContext::class,

@@ -3,6 +3,7 @@
 namespace App\Services\Mobile;
 
 use App\Models\Setting;
+use App\Services\Analytics\GoogleAnalytics;
 use App\Services\Auth\GoogleSignIn;
 use App\Services\Branding\BrandPalette;
 use App\Support\PublicFile;
@@ -68,6 +69,8 @@ class MobileAppConfig
             'app_name' => $this->appName(),
             'icon_url' => $this->iconUrl(),
             'push_enabled' => Setting::get('push_enabled', '0') === '1',
+            // Google Analytics for the app (Admin, Settings, Google Analytics): events go to POST /api/v1/analytics/events.
+            'analytics' => ['enabled' => app(GoogleAnalytics::class)->appActive()],
             'force_update' => Setting::get('app_force_update', '0') === '1',
             'maintenance' => Setting::get('app_maintenance', '0') === '1',
             'maintenance_message' => Setting::get('app_maintenance_message') ?: null,

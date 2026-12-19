@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\DeviceTokenController;
 use App\Http\Controllers\Account\GoogleCalendarController;
 use App\Http\Controllers\Api\V1\AccountController;
+use App\Http\Controllers\Api\V1\AnalyticsEventController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClientPortalController;
 use App\Http\Controllers\Api\V1\DirectoryController;
@@ -44,6 +45,9 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::post('forgot-password/verify-code', [AuthController::class, 'verifyResetCode'])->middleware('throttle:10,1,v1-password-code')->name('password.code');
     Route::post('reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:6,1,v1-password-update')->name('password.update');
 });
+
+// Google Analytics: the app's screen views and taps (guests too; a bearer token, when sent, adds the user type).
+Route::post('analytics/events', [AnalyticsEventController::class, 'store'])->middleware('throttle:60,1,v1-analytics-events')->name('analytics.events');
 
 // Public discovery.
 Route::middleware('throttle:120,1,v1-public')->group(function () {

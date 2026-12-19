@@ -3,6 +3,8 @@ import { Platform } from 'react-native';
 
 type PersistedState = {
   onboardingCompleted?: boolean;
+  /** Random per-install ID for Google Analytics (lib/analytics.ts). */
+  analyticsClientId?: string;
 };
 
 const fileName = 'da-barrister-state.json';

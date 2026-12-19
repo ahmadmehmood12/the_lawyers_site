@@ -110,12 +110,12 @@ export default function LawyerShow({ lawyer: l, articles, stats, isFavourite, ca
                                 <p className="text-2xl font-semibold">{l.fee_min ? `${formatMoney(l.fee_min, locale)}${l.fee_max && l.fee_max !== l.fee_min ? ` – ${formatMoney(l.fee_max, locale)}` : ''}` : t('Fee on request')}</p>
                                 <p className="flex flex-wrap gap-3 text-xs text-navy-500">{l.offers_in_person && <span>{t('In person')}</span>}{l.offers_online && <span className="inline-flex items-center gap-1"><Video className="size-3.5" />{t('Online')}</span>}</p>
                                 {canBook ? (
-                                    isClient ? <LinkButton href={route('portal.book', l.slug)} className="w-full" icon={<CalendarClock className="size-4" />}>{t('Book a consultation')}</LinkButton>
-                                    : !auth.user ? <LinkButton href={route('register', { type: 'client' })} className="w-full" icon={<CalendarClock className="size-4" />}>{t('Sign up to book')}</LinkButton> : null
+                                    isClient ? <LinkButton href={route('portal.book', l.slug)} data-ga-event="cta_click" data-ga-label="book_consultation" className="w-full" icon={<CalendarClock className="size-4" />}>{t('Book a consultation')}</LinkButton>
+                                    : !auth.user ? <LinkButton href={route('register', { type: 'client' })} data-ga-event="cta_click" data-ga-label="signup_to_book" className="w-full" icon={<CalendarClock className="size-4" />}>{t('Sign up to book')}</LinkButton> : null
                                 ) : <Alert tone="warning">{t('Not accepting new clients right now.')}</Alert>}
                                 <div className="flex gap-2">
                                     {auth.user && <Button variant="secondary" className="flex-1" icon={<Heart className={`size-4 ${isFavourite ? 'fill-red-500 text-red-500' : ''}`} />} onClick={() => router.post(route('lawyers.favourite', l.slug), {}, { preserveScroll: true })}>{isFavourite ? t('Saved') : t('Save')}</Button>}
-                                    <Button variant="secondary" className="flex-1" icon={<Share2 className="size-4" />} onClick={share}>{copied ? t('Link copied') : t('Share')}</Button>
+                                    <Button variant="secondary" data-ga-event="share" data-ga-content-type="lawyer_profile" className="flex-1" icon={<Share2 className="size-4" />} onClick={share}>{copied ? t('Link copied') : t('Share')}</Button>
                                 </div>
                             </CardBody>
                         </Card>

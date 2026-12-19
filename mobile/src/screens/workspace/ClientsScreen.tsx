@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 
 import { workspaceApi } from '@/api';
 import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Input, KeyValue, ListRow, Loading, Screen, SectionHeader, SkeletonCard, Txt } from '@/components';
@@ -8,6 +8,7 @@ import { useQuery } from '@/hooks/useQuery';
 import { statusTone } from '@/lib/status';
 import { useAppNavigation } from '@/navigation/types';
 import { useTheme } from '@/theme';
+import { openContact } from '@/lib/analytics';
 
 export function ClientsScreen() {
   const nav = useAppNavigation();
@@ -71,8 +72,8 @@ export function ClientDetailScreen({ id }: { id: number }) {
         <Button title="New case" icon="briefcase" variant="secondary" style={{ flex: 1 }} onPress={() => nav.navigate('CaseForm', { clientId: cl.id })} />
       </View>
       <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
-        {cl.phone ? <Button title="Call" icon="phone" variant="secondary" style={{ flex: 1 }} onPress={() => void Linking.openURL(`tel:${cl.phone}`)} /> : null}
-        {cl.whatsapp || cl.phone ? <Button title="WhatsApp" icon="message-circle" variant="secondary" style={{ flex: 1 }} onPress={() => void Linking.openURL(`https://wa.me/${(cl.whatsapp ?? cl.phone ?? '').replace(/\D/g, '')}`)} /> : null}
+        {cl.phone ? <Button title="Call" icon="phone" variant="secondary" style={{ flex: 1 }} onPress={() => void openContact(`tel:${cl.phone}`)} /> : null}
+        {cl.whatsapp || cl.phone ? <Button title="WhatsApp" icon="message-circle" variant="secondary" style={{ flex: 1 }} onPress={() => void openContact(`https://wa.me/${(cl.whatsapp ?? cl.phone ?? '').replace(/\D/g, '')}`)} /> : null}
       </View>
       <Card style={{ marginTop: spacing.lg }}>
         <KeyValue label="Email" value={cl.email ?? '—'} />

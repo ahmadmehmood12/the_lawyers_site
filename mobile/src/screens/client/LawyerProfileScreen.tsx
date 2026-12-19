@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { useRoute, type RouteProp } from '@react-navigation/native';
-import { Linking, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { directoryApi } from '@/api';
 import { Avatar, Badge, Button, Card, ErrorState, KeyValue, Loading, Screen, SectionHeader, Txt } from '@/components';
@@ -10,6 +10,7 @@ import { setPending } from '@/lib/pending';
 import { formatPkr } from '@/lib/format';
 import { useAppNavigation, type RootStackParamList } from '@/navigation/types';
 import { useTheme } from '@/theme';
+import { openContact } from '@/lib/analytics';
 
 /** Full public profile, the same data as the website profile page. */
 export function LawyerProfileScreen() {
@@ -140,8 +141,8 @@ export function LawyerProfileScreen() {
 
       {lawyer.public_phone || lawyer.public_email ? (
         <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xl }}>
-          {lawyer.public_phone ? <Button title="Call" icon="phone" variant="secondary" style={{ flex: 1 }} onPress={() => void Linking.openURL(`tel:${lawyer.public_phone}`)} /> : null}
-          {lawyer.public_email ? <Button title="Email" icon="mail" variant="secondary" style={{ flex: 1 }} onPress={() => void Linking.openURL(`mailto:${lawyer.public_email}`)} /> : null}
+          {lawyer.public_phone ? <Button title="Call" icon="phone" variant="secondary" style={{ flex: 1 }} onPress={() => void openContact(`tel:${lawyer.public_phone}`)} /> : null}
+          {lawyer.public_email ? <Button title="Email" icon="mail" variant="secondary" style={{ flex: 1 }} onPress={() => void openContact(`mailto:${lawyer.public_email}`)} /> : null}
         </View>
       ) : null}
     </Screen>

@@ -8,6 +8,7 @@ use App\Models\Setting;
 use App\Models\TimeEntry;
 use App\Services\Access\CurrentOrganization;
 use App\Services\Access\OrganizationAccess;
+use App\Services\Analytics\GoogleAnalytics;
 use App\Services\Directory\DemoPersona;
 use App\Services\Messaging\MessagingService;
 use App\Support\PublicFile;
@@ -121,6 +122,8 @@ class HandleInertiaRequests extends Middleware
 
                 return $entry ? ['id' => $entry->id, 'case_id' => $entry->legal_case_id, 'case_title' => $entry->legalCase?->title, 'started_at' => $entry->started_at->toIso8601String(), 'description' => $entry->description] : null;
             })() : null,
+            // Google Analytics (gtag.js) settings, null when off (resources/js/lib/analytics.ts).
+            'analytics' => fn () => app(GoogleAnalytics::class)->sharedPayload($user, $organization?->type->value),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

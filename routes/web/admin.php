@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\CourtCalendarController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\GoogleAnalyticsController;
 use App\Http\Controllers\Admin\JudgeTransferController;
 use App\Http\Controllers\Admin\LegalFormTemplateController;
 use App\Http\Controllers\Admin\LegalTools\LegalContentController;
@@ -195,6 +196,8 @@ Route::middleware(['auth', 'verified', 'account:platform'])->prefix('admin')->na
         Route::get('settings/google-calendar/connect', [GoogleCalendarController::class, 'connectPlatform'])->middleware('throttle:10,1')->name('google-calendar.connect');
         Route::delete('settings/google-calendar/platform', [GoogleCalendarController::class, 'disconnectPlatform'])->name('google-calendar.disconnect');
         Route::post('settings/mobile-app', [PlatformController::class, 'saveMobileAppSettings'])->name('mobile-app-settings.update');
+        Route::put('settings/google-analytics', [GoogleAnalyticsController::class, 'update'])->name('google-analytics-settings.update');
+        Route::post('settings/google-analytics/test', [GoogleAnalyticsController::class, 'test'])->middleware('throttle:6,1')->name('google-analytics-settings.test');
         Route::put('settings/fonts', [TypographyController::class, 'update'])->name('font-settings.update');
         Route::post('settings/fonts/library', [TypographyController::class, 'store'])->middleware('throttle:20,1')->name('fonts.store');
         Route::delete('settings/fonts/library/{font}', [TypographyController::class, 'destroy'])->name('fonts.destroy');

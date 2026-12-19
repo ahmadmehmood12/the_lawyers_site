@@ -85,7 +85,7 @@ export default function PublicLayout({ seo, children }: { seo: Seo; children: Re
                                 <LinkButton href={route('login')} variant="ghost" size="sm">
                                     {t('Sign in')}
                                 </LinkButton>
-                                <LinkButton href={route('register', { type: 'lawyer' })} size="sm">
+                                <LinkButton href={route('register', { type: 'lawyer' })} data-ga-event="cta_click" data-ga-label="header_join_lawyer" size="sm">
                                     {t('Join as a Lawyer')}
                                 </LinkButton>
                             </div>
@@ -111,7 +111,7 @@ export default function PublicLayout({ seo, children }: { seo: Seo; children: Re
                                         <LinkButton href={route('login')} variant="secondary" size="sm">
                                             {t('Sign in')}
                                         </LinkButton>
-                                        <LinkButton href={route('register', { type: 'lawyer' })} size="sm">
+                                        <LinkButton href={route('register', { type: 'lawyer' })} data-ga-event="cta_click" data-ga-label="header_join_lawyer" size="sm">
                                             {t('Join as a Lawyer')}
                                         </LinkButton>
                                     </>

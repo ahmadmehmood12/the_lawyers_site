@@ -1,6 +1,7 @@
 import { type BrandColorsInfo, BrandColorsCard } from '@/Components/domain/BrandColorsCard';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { TypographySettings, type TypographyPayload } from '@/Components/domain/TypographySettings';
+import { type GoogleAnalyticsSettings, GoogleAnalyticsSettingsPanel } from '@/Components/domain/GoogleAnalyticsSettingsPanel';
 import { type NotificationTestInfo } from '@/Components/domain/NotificationTestPanel';
 import { type WhatsAppSettings, WhatsAppSettingsPanel } from '@/Components/domain/WhatsAppSettingsPanel';
 import { Alert, Badge, Button, buttonClasses, Card, CardBody, CardHeader, Checkbox, DetailList, Input, PageHeader, Select, Tabs, Textarea } from '@/Components/ui';
@@ -35,7 +36,7 @@ type MobileApp = {
     force_update: boolean; maintenance: boolean; maintenance_message: string;
 };
 
-export default function Settings({ settings, plans, env, whatsapp, notificationTest, mail, branding, authMedia, google, mobileApp, typography, brandColors }: { brandColors: BrandColorsInfo; settings: Record<string, string | null>; plans: SelectOption[]; env: Record<string, string | boolean>; whatsapp: WhatsAppSettings; notificationTest: NotificationTestInfo; mail: MailSettings; branding: Branding; authMedia: AuthMedia; google: GoogleSettings; mobileApp: MobileApp; typography: TypographyPayload }) {
+export default function Settings({ settings, plans, env, whatsapp, notificationTest, mail, branding, authMedia, google, mobileApp, typography, brandColors, googleAnalytics }: { brandColors: BrandColorsInfo; googleAnalytics: GoogleAnalyticsSettings; settings: Record<string, string | null>; plans: SelectOption[]; env: Record<string, string | boolean>; whatsapp: WhatsAppSettings; notificationTest: NotificationTestInfo; mail: MailSettings; branding: Branding; authMedia: AuthMedia; google: GoogleSettings; mobileApp: MobileApp; typography: TypographyPayload }) {
     const t = useT();
     const { auth } = usePage<SharedProps>().props;
     const brand = useForm<{ site_name: string; site_tagline: string; logo: File | null; favicon: File | null; remove_logo: boolean; remove_favicon: boolean; contact_email: string; contact_phone: string; contact_address: string } & Record<`social_${keyof Branding['social']}`, string>>({
@@ -108,6 +109,7 @@ export default function Settings({ settings, plans, env, whatsapp, notificationT
         { key: 'typography', label: t('Typography') },
         { key: 'signin', label: t('Sign-in page') },
         { key: 'mobile', label: t('Mobile app') },
+        { key: 'analytics', label: t('Google Analytics') },
     ];
     const [tab, setTab] = useState(() => {
         const requested = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
@@ -344,6 +346,7 @@ export default function Settings({ settings, plans, env, whatsapp, notificationT
                 </Card>
                 </div>
             )}
+            {tab === 'analytics' && <GoogleAnalyticsSettingsPanel settings={googleAnalytics} />}
         </AppLayout>
     );
 }

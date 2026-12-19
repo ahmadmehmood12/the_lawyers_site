@@ -157,7 +157,7 @@ function Hero() {
                     <h1 id="hm-hero" className="text-[clamp(2.5rem,4.6vw+0.5rem,4.75rem)] leading-[1.04] font-semibold">{t('Every hearing on record. Every date kept.')}</h1>
                     <p className="mt-6 max-w-[34ch] text-lg text-navy-600 sm:text-xl dark:text-navy-300">{t('Court diary and case files for Pakistan’s advocates, in Urdu and English.')}</p>
                     <div className="mt-8 flex flex-wrap gap-3">
-                        <LinkButton href={route('register', { type: 'lawyer' })} size="lg">{t('Start your diary')}</LinkButton>
+                        <LinkButton href={route('register', { type: 'lawyer' })} data-ga-event="cta_click" data-ga-label="hero_start_diary" size="lg">{t('Start your diary')}</LinkButton>
                         <LinkButton href={route('lawyers.index')} variant="secondary" size="lg">{t('Find a lawyer')}</LinkButton>
                     </div>
                 </motion.div>
@@ -336,7 +336,7 @@ function Plans({ plans }: { plans: Plan[] }) {
                                         <td className="hidden py-5 pe-4 text-navy-600 md:table-cell dark:text-navy-300">{plan.description}</td>
                                         <td className="ltr-nums py-5 pe-4 text-end text-lg font-semibold whitespace-nowrap tabular-nums sm:text-xl">{price > 0 ? formatMoney(price, locale) : t('Free')}</td>
                                         <td className="py-5 text-end">
-                                            <LinkButton href={route('register', { type: plan.audience === 'firm' ? 'firm' : 'lawyer' })} variant="secondary" size="sm">
+                                            <LinkButton href={route('register', { type: plan.audience === 'firm' ? 'firm' : 'lawyer' })} data-ga-event="cta_click" data-ga-label="home_plan_signup" data-ga-plan={plan.name} variant="secondary" size="sm">
                                                 {t('Start')}
                                             </LinkButton>
                                         </td>

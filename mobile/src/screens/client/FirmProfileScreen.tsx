@@ -7,6 +7,7 @@ import { Avatar, Button, Card, ErrorState, KeyValue, ListRow, Loading, Screen, S
 import { useQuery } from '@/hooks/useQuery';
 import { useAppNavigation, type RootStackParamList } from '@/navigation/types';
 import { useTheme } from '@/theme';
+import { openContact } from '@/lib/analytics';
 
 export function FirmProfileScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'FirmProfile'>>();
@@ -44,7 +45,7 @@ export function FirmProfileScreen() {
           <KeyValue label="Website" value={firm.website ?? '—'} last />
         </Card>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          {firm.phone ? <Button title="Call" icon="phone" variant="secondary" style={{ flex: 1 }} onPress={() => void Linking.openURL(`tel:${firm.phone}`)} /> : null}
+          {firm.phone ? <Button title="Call" icon="phone" variant="secondary" style={{ flex: 1 }} onPress={() => void openContact(`tel:${firm.phone}`)} /> : null}
           {firm.website ? <Button title="Website" icon="globe" variant="secondary" style={{ flex: 1 }} onPress={() => void Linking.openURL(firm.website!)} /> : null}
         </View>
       </View>

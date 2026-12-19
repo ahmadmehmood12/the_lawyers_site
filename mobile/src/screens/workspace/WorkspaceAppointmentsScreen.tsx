@@ -8,6 +8,7 @@ import { useQuery } from '@/hooks/useQuery';
 import { statusTone } from '@/lib/status';
 import { useAppNavigation } from '@/navigation/types';
 import { useTheme } from '@/theme';
+import { openContact } from '@/lib/analytics';
 
 type Scope = 'requests' | 'upcoming' | 'past';
 
@@ -81,7 +82,7 @@ export function WorkspaceAppointmentsScreen() {
               </View>
               <View style={{ flexDirection: 'row', gap: 12, marginTop: spacing.sm, flexWrap: 'wrap' }}>
                 <Txt variant="caption" tone="muted"><Feather name={a.mode === 'online' ? 'video' : 'map-pin'} size={12} /> {a.mode_label}</Txt>
-                {a.contact_phone ? <Txt variant="caption" tone="accent" onPress={() => void Linking.openURL(`tel:${a.contact_phone}`)}><Feather name="phone" size={12} /> {a.contact_phone}</Txt> : null}
+                {a.contact_phone ? <Txt variant="caption" tone="accent" onPress={() => void openContact(`tel:${a.contact_phone}`)}><Feather name="phone" size={12} /> {a.contact_phone}</Txt> : null}
                 <Txt variant="caption" tone="faint">with {a.lawyer}</Txt>
               </View>
               {a.client_message ? <View style={{ marginTop: spacing.sm, padding: spacing.md, borderRadius: 10, backgroundColor: c.surfaceAlt }}><Txt variant="label" weight="400" tone="muted">“{a.client_message}”</Txt></View> : null}

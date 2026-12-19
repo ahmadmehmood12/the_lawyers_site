@@ -11,6 +11,7 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Models\WhatsAppTemplate;
 use App\Services\Ai\AiProvider;
+use App\Services\Analytics\GoogleAnalytics;
 use App\Services\Auth\GoogleSignIn;
 use App\Services\Google\GoogleCalendar;
 use App\Services\Mail\MailSettings;
@@ -85,6 +86,7 @@ class PlatformController extends Controller
             'authMedia' => self::authMedia(),
             'google' => $this->googleSettings(),
             'mobileApp' => app(MobileAppConfig::class)->adminPayload(),
+            'googleAnalytics' => app(GoogleAnalytics::class)->adminPayload(),
             'typography' => Typography::adminPayload(),
             'env' => [
                 'ai' => app(AiProvider::class)->isEnabled(),
