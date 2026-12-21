@@ -44,3 +44,22 @@ export function todayIso(): string {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+/** "3 minutes ago" / "in 2 hours", in the interface language. */
+export function formatRelative(value: string | null | undefined, locale = 'en', now: number = Date.now()): string {
+    if (!value) return '—';
+    const seconds = Math.round((new Date(value).getTime() - now) / 1000);
+    const units: [Intl.RelativeTimeFormatUnit, number][] = [['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]];
+    const [unit, size] = units.find(([, s]) => Math.abs(seconds) >= s) ?? ['second', 1];
+    return new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' }).format(Math.round(seconds / size), unit);
+}
+
+/** Run time: "840 ms", "12.4 s", "3 min 05 s", "1 h 02 min". */
+export function formatDuration(milliseconds: number | null | undefined): string {
+    if (milliseconds === null || milliseconds === undefined) return '—';
+    if (milliseconds < 1000) return `${Math.round(milliseconds)} ms`;
+    if (milliseconds < 60_000) return `${(milliseconds / 1000).toFixed(1)} s`;
+    const minutes = Math.floor(milliseconds / 60_000);
+    if (minutes < 60) return `${minutes} min ${String(Math.round((milliseconds % 60_000) / 1000)).padStart(2, '0')} s`;
+    return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`;
+}

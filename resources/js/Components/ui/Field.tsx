@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Eye, EyeOff, Search, X } from 'lucide-react';
 import {
     useCallback,
     useEffect,
@@ -56,8 +56,33 @@ export function Input({ label, error, hint, wrapperClassName, className, require
         <Field label={label} error={error} hint={hint} required={required} className={wrapperClassName}>
             {(id) => picker
                 ? <DateTimePicker id={id} type={props.type as PickerKind} value={props.value} onChange={props.onChange} name={props.name} min={props.min} max={props.max} step={props.step} disabled={props.disabled} required={required} invalid={!!error} placeholder={props.placeholder} className={className} aria-label={props['aria-label']} />
-                : <input id={id} required={required} aria-invalid={!!error} className={controlClasses(!!error, className)} {...props} />}
+                : props.type === 'password'
+                    ? <PasswordControl id={id} required={required} invalid={!!error} className={className} {...props} />
+                    : <input id={id} required={required} aria-invalid={!!error} className={controlClasses(!!error, className)} {...props} />}
         </Field>
+    );
+}
+
+/** Password box with an eye button that shows or hides what was typed (the type flips between password and text). */
+function PasswordControl({ invalid, className, ...props }: ComponentProps<'input'> & { invalid: boolean }) {
+    const t = useT();
+    const [visible, setVisible] = useState(false);
+    return (
+        <div className="relative">
+            <input {...props} aria-invalid={invalid} type={visible ? 'text' : 'password'} className={controlClasses(invalid, cn('pe-10', className))} />
+            <button
+                type="button"
+                onClick={() => setVisible((shown) => !shown)}
+                disabled={props.disabled}
+                aria-label={visible ? t('Hide password') : t('Show password')}
+                aria-pressed={visible}
+                aria-controls={props.id}
+                title={visible ? t('Hide password') : t('Show password')}
+                className="absolute inset-y-0 end-0 flex w-10 items-center justify-center rounded-e-lg text-navy-500 transition-colors hover:text-navy-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-navy-400 dark:hover:text-navy-100 dark:focus-visible:outline-gold-500"
+            >
+                {visible ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+            </button>
+        </div>
     );
 }
 

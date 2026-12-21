@@ -1,4 +1,4 @@
-import { Feather, FontAwesome } from '@expo/vector-icons';
+import { Feather, FontAwesome, FontAwesome6 } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { Pressable, View } from 'react-native';
 
@@ -22,7 +22,7 @@ export function BrandFooter() {
         <View style={{ flexDirection: 'row', gap: spacing.md }}>
           {social.map(([key, url]) => (
             <Pressable key={key} onPress={() => void openContact(key === 'whatsapp' && !/^https?:/.test(url!) ? `https://wa.me/${url!.replace(/\D/g, '')}` : url!)} hitSlop={6} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surfaceAlt, borderWidth: 1, borderColor: c.border }} accessibilityLabel={key}>
-              <FontAwesome name={ICONS[key] ?? 'link'} size={17} color={c.primary} />
+              {key === 'threads' ? <FontAwesome6 name="threads" brand size={16} color={c.primary} /> : <FontAwesome name={ICONS[key] ?? 'link'} size={17} color={c.primary} />}
             </Pressable>
           ))}
         </View>

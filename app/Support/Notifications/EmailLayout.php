@@ -52,7 +52,7 @@ class EmailLayout
         return [
             'logo' => PublicFile::url(Setting::get('site_logo_path')),
             'contact' => ['email' => Setting::get('contact_email'), 'phone' => Setting::get('contact_phone'), 'address' => Setting::get('contact_address')],
-            'social' => collect(['facebook', 'instagram', 'youtube', 'linkedin', 'x', 'whatsapp'])->mapWithKeys(fn ($n) => [$n => Setting::get('social_'.$n)])->all(),
+            'social' => collect(['facebook', 'instagram', 'youtube', 'linkedin', 'x', 'threads', 'whatsapp'])->mapWithKeys(fn ($n) => [$n => Setting::get('social_'.$n)])->all(),
         ];
     }
 

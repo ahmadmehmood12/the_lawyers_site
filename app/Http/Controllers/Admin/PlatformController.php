@@ -266,6 +266,7 @@ class PlatformController extends Controller
                 'youtube' => Setting::get('social_youtube') ?: '',
                 'linkedin' => Setting::get('social_linkedin') ?: '',
                 'x' => Setting::get('social_x') ?: '',
+                'threads' => Setting::get('social_threads') ?: '',
                 'whatsapp' => Setting::get('social_whatsapp') ?: '',
             ],
             'contact' => [
@@ -291,6 +292,7 @@ class PlatformController extends Controller
             'social_youtube' => ['nullable', 'url:https,http', 'max:255'],
             'social_linkedin' => ['nullable', 'url:https,http', 'max:255'],
             'social_x' => ['nullable', 'url:https,http', 'max:255'],
+            'social_threads' => ['nullable', 'url:https,http', 'max:255'],
             'social_whatsapp' => ['nullable', 'url:https,http', 'max:255'],
             'contact_email' => ['nullable', 'email', 'max:120'],
             'contact_phone' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+()\-\s]+$/'],
@@ -300,7 +302,7 @@ class PlatformController extends Controller
         Setting::put('site_name', trim($validated['site_name']));
         Setting::put('site_tagline', filled($validated['site_tagline'] ?? null) ? trim($validated['site_tagline']) : null);
 
-        foreach (['facebook', 'instagram', 'youtube', 'linkedin', 'x', 'whatsapp'] as $network) {
+        foreach (['facebook', 'instagram', 'youtube', 'linkedin', 'x', 'threads', 'whatsapp'] as $network) {
             Setting::put('social_'.$network, filled($validated['social_'.$network] ?? null) ? trim($validated['social_'.$network]) : null);
         }
 

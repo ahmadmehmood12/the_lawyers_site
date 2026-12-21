@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\GoogleCalendarController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AppointmentOverviewController;
+use App\Http\Controllers\Admin\BackgroundWorkController;
 use App\Http\Controllers\Admin\BrandColorController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\CourtCalendarController;
@@ -179,6 +180,12 @@ Route::middleware(['auth', 'verified', 'account:platform'])->prefix('admin')->na
             Route::delete('{template}', [NotificationTemplateController::class, 'destroy'])->whereNumber('template')->name('destroy');
         });
         Route::get('settings', [PlatformController::class, 'settings'])->name('settings.edit');
+
+        // Scheduler & Queue: scheduled-task runs, queued jobs, workers and failed jobs (real recorded data).
+        Route::get('scheduler', [BackgroundWorkController::class, 'index'])->name('background-work.index');
+        Route::post('scheduler/failed-jobs/retry-all', [BackgroundWorkController::class, 'retryAll'])->middleware('throttle:6,1')->name('background-work.retry-all');
+        Route::post('scheduler/failed-jobs/{uuid}/retry', [BackgroundWorkController::class, 'retry'])->middleware('throttle:30,1')->name('background-work.retry');
+        Route::delete('scheduler/failed-jobs/{uuid}', [BackgroundWorkController::class, 'forget'])->middleware('throttle:30,1')->name('background-work.forget');
         Route::put('settings', [PlatformController::class, 'saveSettings'])->name('settings.update');
         Route::put('settings/whatsapp', [PlatformController::class, 'saveWhatsAppSettings'])->name('whatsapp-settings.update');
         Route::post('settings/whatsapp/test', [PlatformController::class, 'testWhatsApp'])->middleware('throttle:10,1')->name('whatsapp-settings.test');

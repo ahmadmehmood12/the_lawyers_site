@@ -288,6 +288,17 @@ tail -n 50 storage/logs/laravel.log        # errors from tasks and jobs
 End-to-end test: Admin → Notifications → **Test all** (or Admin → Settings → Email → *Send test email*). With
 the worker running, the email arrives within seconds.
 
+### 5.6 Watch it in the admin panel
+
+Admin → Platform → **Scheduler & Queue** (`/admin/scheduler`, needs `settings.manage`) shows real recorded data:
+whether the scheduler is ticking (every `schedule:run` is noted), each task's last run, status, duration, output and
+next run, missed runs, queue workers online (heartbeat every 30 s), jobs waiting / delayed / in progress, every job
+attempt with its duration, and failed jobs with **Retry**, **Retry all** and **Delete**.
+
+History starts when this version is deployed: tasks show "No run recorded yet" until their first run, and workers
+appear after the deploy's `queue:restart`. Run history is pruned nightly by `model:prune` (task runs 90 days, job
+attempts 14 days).
+
 ---
 
 ## 6. Running it on your computer (development)
@@ -315,4 +326,6 @@ restart after code changes.
 | A task "is still running" and never starts again | a lock left after a crash | `php artisan schedule:clear-cache` |
 | Old code still runs in the worker after a manual change | — | `php artisan queue:restart` |
 | A scraper did not run | `judgements-scrapers/<court>-scraper/storage/cron.log`; `storage/scraper.lock` | A held lock means a run is still busy; a 401 means `JUDGMENTS_IMPORT_TOKEN` differs from the site's `.env` |
+| Admin → Scheduler & Queue says "The scheduler has stopped" | `crontab -u www -l`; aaPanel → Cron → Log | The cron line from 5.2 is missing or failing |
+| Admin → Scheduler & Queue shows no workers online | `supervisorctl status` | `supervisorctl restart laravel-worker:*` (5.3) |
 | App screens missing in Google Analytics | Admin → Settings → Google Analytics (mobile: Tracking); `queue:failed` | The app events need the queue worker and the Measurement Protocol API secret |

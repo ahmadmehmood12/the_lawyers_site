@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
     Activity, BadgeCheck, Calculator, CalendarRange, Clapperboard, Quote, UsersRound, BarChart3, Bell, BookOpen, Briefcase, Building2, CalendarClock, CalendarDays, ClipboardList, CreditCard, FileSignature, FileText, Gavel, Heart,
-    LayoutDashboard, Landmark, MapPinned, MessageSquare, Newspaper, Receipt, ScrollText, Search, Settings, ShieldCheck, Sparkles, Star, Tags, UserCog, Users, Wallet, AlertOctagon, Globe, HelpCircle, Inbox, KeyRound, Scale, Stamp,
+    LayoutDashboard, Landmark, MapPinned, MessageSquare, Newspaper, Receipt, ScrollText, Search, Settings, ShieldCheck, Sparkles, Star, Tags, UserCog, Users, Wallet, AlertOctagon, Globe, HelpCircle, Inbox, KeyRound, Scale, Stamp, Timer,
 } from 'lucide-react';
 
 export type NavItem = { label: string; route: string; icon: LucideIcon; match?: string; permission?: string; platform?: string; mobile?: boolean; firmOnly?: boolean; lawyerOnly?: boolean };
@@ -111,6 +111,7 @@ export const adminNav: NavGroup[] = [
             { label: 'Notifications', route: 'admin.notifications.index', icon: Bell, match: 'admin.notification*', platform: 'settings.manage' },
             { label: 'Roles & Permissions', route: 'admin.roles.index', icon: KeyRound, match: 'admin.roles.*', platform: 'roles.manage' },
             { label: 'Audit Log', route: 'admin.audit.index', icon: BookOpen, match: 'admin.audit.*', platform: 'audit.view' },
+            { label: 'Scheduler & Queue', route: 'admin.background-work.index', icon: Timer, match: 'admin.background-work.*', platform: 'settings.manage' },
             { label: 'Settings', route: 'admin.settings.edit', icon: Settings, match: 'admin.settings.*', platform: 'settings.manage' },
         ],
     },

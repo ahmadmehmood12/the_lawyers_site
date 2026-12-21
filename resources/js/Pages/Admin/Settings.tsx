@@ -19,7 +19,7 @@ type Branding = {
     site_tagline: string;
     logo_url: string | null;
     favicon_url: string | null;
-    social: Record<'facebook' | 'instagram' | 'youtube' | 'linkedin' | 'x' | 'whatsapp', string>;
+    social: Record<'facebook' | 'instagram' | 'youtube' | 'linkedin' | 'x' | 'threads' | 'whatsapp', string>;
     contact: { email: string; phone: string; address: string };
 };
 
@@ -51,6 +51,7 @@ export default function Settings({ settings, plans, env, whatsapp, notificationT
         social_youtube: branding.social.youtube,
         social_linkedin: branding.social.linkedin,
         social_x: branding.social.x,
+        social_threads: branding.social.threads,
         social_whatsapp: branding.social.whatsapp,
         contact_email: branding.contact.email,
         contact_phone: branding.contact.phone,
@@ -97,6 +98,7 @@ export default function Settings({ settings, plans, env, whatsapp, notificationT
         { key: 'youtube', label: 'YouTube', placeholder: 'https://youtube.com/@…' },
         { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/company/…' },
         { key: 'x', label: 'X (Twitter)', placeholder: 'https://x.com/…' },
+        { key: 'threads', label: 'Threads', placeholder: 'https://www.threads.com/@…' },
         { key: 'whatsapp', label: 'WhatsApp', placeholder: 'https://wa.me/92…' },
     ];
     const form = useForm({ default_plan: settings.default_plan ?? 'basic', support_email: settings.support_email ?? '', ai_enabled: settings.ai_enabled ?? '0', ai_redact_personal_data: settings.ai_redact_personal_data ?? '1', reviews_require_moderation: settings.reviews_require_moderation ?? '1' });

@@ -15,13 +15,25 @@ use App\Services\Analytics\GoogleAnalytics;
 use App\Services\Branding\BrandPalette;
 use App\Services\Mail\MailSettings;
 use App\Services\Messaging\MessagingService;
+use App\Services\Monitoring\BackgroundWorkRecorder;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Console\Events\ScheduledBackgroundTaskFinished;
+use Illuminate\Console\Events\ScheduledTaskFailed;
+use Illuminate\Console\Events\ScheduledTaskFinished;
+use Illuminate\Console\Events\ScheduledTaskSkipped;
+use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Queue\Events\JobReleasedAfterException;
+use Illuminate\Queue\Events\Looping;
+use Illuminate\Queue\Events\WorkerStopping;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -45,6 +57,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentOrganization::class);
         // Collects this request's Google Analytics events (RecordGoogleAnalyticsEvents delivers them).
         $this->app->scoped(GoogleAnalytics::class);
+        // One per process (never scoped: the queue worker resets scoped instances between jobs),
+        // so a run's start and finish events meet.
+        $this->app->singleton(BackgroundWorkRecorder::class);
 
         $this->app->bind(AiProvider::class, fn () => config('services.ai.provider') === 'anthropic' && config('services.ai.anthropic_key')
             ? new AnthropicProvider(config('services.ai.anthropic_key'), config('services.ai.model'), config('services.ai.max_tokens'))
@@ -122,6 +137,20 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Verified::class, fn (Verified $event) => $event->user->notify(new Welcome));
         Event::listen(NotificationSent::class, [LogEmailDelivery::class, 'sent']);
         Event::listen(JobFailed::class, [LogEmailDelivery::class, 'failed']);
+
+        // Admin, Scheduler & Queue: record every scheduled-task run, queued-job attempt and worker heartbeat.
+        Event::listen(CommandStarting::class, [BackgroundWorkRecorder::class, 'schedulerTick']);
+        Event::listen(ScheduledTaskStarting::class, [BackgroundWorkRecorder::class, 'taskStarting']);
+        Event::listen(ScheduledTaskFinished::class, [BackgroundWorkRecorder::class, 'taskFinished']);
+        Event::listen(ScheduledTaskFailed::class, [BackgroundWorkRecorder::class, 'taskFailed']);
+        Event::listen(ScheduledTaskSkipped::class, [BackgroundWorkRecorder::class, 'taskSkipped']);
+        Event::listen(ScheduledBackgroundTaskFinished::class, [BackgroundWorkRecorder::class, 'backgroundTaskFinished']);
+        Event::listen(JobProcessing::class, [BackgroundWorkRecorder::class, 'jobProcessing']);
+        Event::listen(JobProcessed::class, [BackgroundWorkRecorder::class, 'jobProcessed']);
+        Event::listen(JobFailed::class, [BackgroundWorkRecorder::class, 'jobFailed']);
+        Event::listen(JobReleasedAfterException::class, [BackgroundWorkRecorder::class, 'jobReleased']);
+        Event::listen(Looping::class, [BackgroundWorkRecorder::class, 'workerLooping']);
+        Event::listen(WorkerStopping::class, [BackgroundWorkRecorder::class, 'workerStopping']);
 
         // Stamp each audit entry with the organization it belongs to (firm activity feed scoping).
         Activity::creating(function (Activity $activity): void {

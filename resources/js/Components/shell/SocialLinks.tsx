@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-export type SocialNetwork = 'facebook' | 'instagram' | 'youtube' | 'linkedin' | 'x' | 'whatsapp';
+export type SocialNetwork = 'facebook' | 'instagram' | 'youtube' | 'linkedin' | 'x' | 'threads' | 'whatsapp';
 
 /** Line icons in the Lucide style (Lucide 1.x ships no brand logos). */
 const icons: Record<SocialNetwork, ReactNode> = {
@@ -26,6 +26,12 @@ const icons: Record<SocialNetwork, ReactNode> = {
         </>
     ),
     x: <path d="M4 4l11.7 16H20L8.3 4zM4 20l6.8-7.8M20 4l-6.8 7.8" />,
+    threads: (
+        <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+        </>
+    ),
     whatsapp: (
         <>
             <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z" />
@@ -34,7 +40,7 @@ const icons: Record<SocialNetwork, ReactNode> = {
     ),
 };
 
-const labels: Record<SocialNetwork, string> = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', linkedin: 'LinkedIn', x: 'X', whatsapp: 'WhatsApp' };
+const labels: Record<SocialNetwork, string> = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', linkedin: 'LinkedIn', x: 'X', threads: 'Threads', whatsapp: 'WhatsApp' };
 
 /** Renders only the networks an admin filled in under Admin, Settings, Branding. */
 export function SocialLinks({ links, className }: { links: Partial<Record<SocialNetwork, string | null>>; className?: string }) {

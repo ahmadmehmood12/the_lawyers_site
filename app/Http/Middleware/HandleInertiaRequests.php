@@ -62,6 +62,7 @@ class HandleInertiaRequests extends Middleware
                     'youtube' => Setting::get('social_youtube') ?: null,
                     'linkedin' => Setting::get('social_linkedin') ?: null,
                     'x' => Setting::get('social_x') ?: null,
+                    'threads' => Setting::get('social_threads') ?: null,
                     'whatsapp' => Setting::get('social_whatsapp') ?: null,
                 ],
                 'contact' => [
